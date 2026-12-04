@@ -60,7 +60,6 @@ import {
   type Context,
 } from "./store-context";
 export function Custom() {
-  const products = useStore().catalog;
   const { user, notice } = useStore();
   const [model, setModel] = useState("tote"),
     [material, setMaterial] = useState("nylon-ep"),
@@ -69,9 +68,6 @@ export function Custom() {
     [busy, setBusy] = useState(false),
     [request, setRequest] = useState("");
   const m = customModels.find((m) => m.id === model)!;
-  const p =
-    products.find((p) => p.id === m.image) ??
-    seedProducts.find((p) => p.id === m.image)!;
   const colors = {
     ocean: "Xanh đại dương",
     earth: "Sắc đất",
@@ -114,13 +110,18 @@ export function Custom() {
       ) : (
         <div className="custom-grid">
           <div className="custom-preview">
-            <Img src={p.images[0]} alt={"Ảnh tham khảo mẫu " + m.name} />
+            <Img
+              key={m.id}
+              className="custom-model-photo"
+              src={m.preview}
+              alt={"Phối cảnh minh họa " + m.name}
+            />
             <div>
               <span className="eyebrow">YOUR OWN COMBINATION</span>
               <h2>{m.name}</h2>
               <p>
-                Ảnh tham khảo mẫu nền. Chưa phải ảnh sản phẩm hoàn thiện theo
-                cấu hình bạn chọn.
+                Phối cảnh minh họa kiểu dáng. Màu và họa tiết thực tế được xác
+                nhận khi báo giá.
               </p>
             </div>
           </div>

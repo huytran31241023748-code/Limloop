@@ -7,6 +7,7 @@ export type Product = {
   material: string;
   price: number;
   images: string[];
+  imageStatus?: string;
   source: string;
   description: string;
   size: string;
@@ -38,6 +39,7 @@ export const customModels = [
     id: "tote",
     name: "Tote đa dụng",
     image: "tote-true-colors-bird",
+    preview: "/editorial/custom-tote.webp",
     materials: ["nylon-ep", "banner"],
     base: 350000,
   },
@@ -45,6 +47,7 @@ export const customModels = [
     id: "pouch",
     name: "Ví phụ kiện",
     image: "wave-pouch",
+    preview: "/editorial/custom-pouch.webp",
     materials: ["nylon-ep", "nylon-det"],
     base: 180000,
   },

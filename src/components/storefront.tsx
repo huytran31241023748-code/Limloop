@@ -209,7 +209,10 @@ export default function Storefront({ route }: { route: string[] }) {
           </button>
         </div>
       )}
-      <main id="main">{content}</main>
+      <main id="main">
+        <RevealOnScroll route={page} />
+        {content}
+      </main>
       <Footer />
       {toast && (
         <div className="toast" role="status">
@@ -222,6 +225,26 @@ export default function Storefront({ route }: { route: string[] }) {
       )}
     </Ctx.Provider>
   );
+}
+
+function RevealOnScroll({ route }: { route: string }) {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sections = document.querySelectorAll("[data-reveal]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add("reveal-in");
+          observer.unobserve(target);
+        }
+      },
+      { threshold: 0.14 },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [route]);
+  return null;
 }
 
 function Header({ page }: { page: string }) {
@@ -280,7 +303,9 @@ function Header({ page }: { page: string }) {
             >
               <ShoppingBag size={21} />
               {cart.length > 0 && (
-                <span>{cart.reduce((s, i) => s + i.quantity, 0)}</span>
+                <span key={cart.reduce((s, i) => s + i.quantity, 0)}>
+                  {cart.reduce((s, i) => s + i.quantity, 0)}
+                </span>
               )}
             </Link>
             <button
