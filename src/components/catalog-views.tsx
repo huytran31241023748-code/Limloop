@@ -1,0 +1,658 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useState,
+  useEffect,
+  createContext,
+  useContext,
+  type ReactNode,
+} from "react";
+import {
+  ShoppingBag,
+  UserRound,
+  Menu,
+  X,
+  Plus,
+  Minus,
+  Leaf,
+  Heart,
+  Package,
+  Check,
+  SlidersHorizontal,
+  Search,
+  ShieldCheck,
+  Truck,
+  Recycle,
+  ChevronDown,
+  LoaderCircle,
+  LogOut,
+  Mail,
+  MapPin,
+  Phone,
+  CheckCircle2,
+  Clock,
+  Star,
+} from "lucide-react";
+import {
+  products as seedProducts,
+  categories,
+  materials,
+  money,
+  care,
+  customModels,
+  customPrice,
+  type Product,
+} from "@/lib/catalog";
+import {
+  Ctx,
+  useStore,
+  api,
+  status,
+  Busy,
+  Img,
+  AuthGate,
+  AddressFields,
+  useData,
+  type CartItem,
+  type StockProduct,
+  type User,
+  type Context,
+} from "./store-context";
+export function ProductCard({ product: p }: { product: Product }) {
+  const { stock, compare, setCompare, notice } = useStore();
+  const live = stock.find((s) => s.id === p.id);
+  const available = live?.variants.reduce((s, v) => s + v.stock, 0) || 0;
+  const selected = compare.includes(p.id);
+  return (
+    <article className="product-card">
+      <Link href={"/san-pham/" + p.slug} className="product-picture">
+        <Img src={live?.variants[0]?.image || p.images[0]} alt={p.name} />
+        <span className="material-label">{materials[p.material]}</span>
+        <span className="view-product">Khám phá sản phẩm</span>
+      </Link>
+      <div className="product-info">
+        <p>{categories[p.category]}</p>
+        <Link href={"/san-pham/" + p.slug}>
+          <h3>{live?.name || p.name}</h3>
+        </Link>
+        <div className="product-bottom">
+          <strong>{money(live?.price ?? p.price)}</strong>
+          <button
+            aria-pressed={selected}
+            className={"compare-toggle " + (selected ? "selected" : "")}
+            onClick={() => {
+              if (selected) setCompare(compare.filter((i) => i !== p.id));
+              else if (compare.length < 3) setCompare([...compare, p.id]);
+              else notice("Bạn có thể so sánh tối đa 3 mẫu.");
+            }}
+          >
+            {selected ? <Check size={14} /> : <Plus size={14} />} So sánh
+          </button>
+        </div>
+        <small>
+          {live
+            ? available
+              ? "Có mẫu sẵn trong cửa hàng"
+              : "Tạm hết hàng"
+            : "Đang cập nhật tồn kho"}
+        </small>
+      </div>
+    </article>
+  );
+}
+
+export function Home() {
+  const products = useStore().catalog;
+  return (
+    <>
+      <section className="hero container">
+        <div className="hero-copy">
+          <span className="eyebrow">
+            RECYCLED MATERIALS. NEW POSSIBILITIES.
+          </span>
+          <h1>
+            Một vòng đời mới.
+            <br />
+            <em>Một dấu ấn riêng.</em>
+          </h1>
+          <p>
+            Từ vật liệu từng bị bỏ lại đến chiếc túi bạn muốn mang theo mỗi
+            ngày. Khám phá thiết kế tái chế, chọn người bạn đồng hành của riêng
+            bạn.
+          </p>
+          <div className="button-row">
+            <Link className="button" href="/bo-suu-tap">
+              Khám phá bộ sưu tập
+            </Link>
+            <Link className="text-link" href="/cau-chuyen">
+              Câu chuyện phía sau
+            </Link>
+          </div>
+          <div className="hero-foot">
+            <Recycle size={19} />
+            <span>Tái chế từ vật liệu đã qua sử dụng</span>
+          </div>
+        </div>
+        <div className="hero-art">
+          <div className="hero-photo">
+            <Img
+              src={products[0]?.images[0]}
+              alt="Bộ sưu tập túi tái chế Limloop"
+            />
+          </div>
+          <div className="hero-stamp">
+            MADE WITH CARE
+            <br />
+            <strong>
+              Not ordinary.
+              <br />
+              Just like you.
+            </strong>
+          </div>
+          <span className="hero-caption">TRUE COLORS / EVERYDAY COMPANION</span>
+        </div>
+      </section>
+      <section className="values-strip">
+        <div className="container">
+          {[
+            [Recycle, "Vật liệu có vòng đời mới"],
+            [Heart, "Giá trị từ đôi bàn tay"],
+            [Package, "Chọn đúng mẫu bạn yêu"],
+            [ShieldCheck, "Thông tin mua hàng rõ ràng"],
+          ].map(([Icon, title]: any) => (
+            <div key={title}>
+              <Icon size={22} />
+              <span>{title}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="container section">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">THE EVERYDAY EDIT</span>
+            <h2>Đồng hành trong từng nhịp sống</h2>
+          </div>
+          <Link className="text-link" href="/bo-suu-tap">
+            Xem tất cả sản phẩm
+          </Link>
+        </div>
+        <div className="products-grid">
+          {products.slice(0, 4).map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+      <section className="container discovery">
+        <div>
+          <span className="eyebrow">A LITTLE MORE YOU</span>
+          <h2>
+            Chiếc túi nào
+            <br />
+            hợp nhịp sống của bạn?
+          </h2>
+          <p>
+            Đi học, đi làm hay một buổi dạo phố? Bắt đầu từ điều bạn cần mang
+            theo.
+          </p>
+        </div>
+        <Recommender />
+      </section>
+      <section className="container story-teaser section">
+        <div className="story-graphic">
+          <span>RE</span>
+          <Recycle size={100} />
+          <span>IMAGINE</span>
+        </div>
+        <div>
+          <span className="eyebrow">BEHIND EVERY BAG</span>
+          <h2>
+            Không chỉ đổi hình dáng.
+            <br />
+            Còn mở ra cơ hội.
+          </h2>
+          <p>
+            Nylon được cắt, se sợi và dệt. Những mảnh vật liệu được ghép lại để
+            tiếp tục hành trình. Cùng bàn tay của người khiếm thính, từng thiết
+            kế mang theo sự kiên nhẫn và một góc nhìn mới.
+          </p>
+          <Link className="button secondary" href="/cau-chuyen">
+            Gặp câu chuyện Limloop
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Recommender() {
+  const products = useStore().catalog;
+  const [use, setUse] = useState("work"),
+    [carry, setCarry] = useState("personal"),
+    [budget, setBudget] = useState("600000"),
+    [result, setResult] = useState(false);
+  const suggestions = products
+    .filter(
+      (p) =>
+        p.uses.includes(use) &&
+        p.price <= Number(budget) &&
+        (carry === "laptop"
+          ? p.category === "laptop" || p.id === "neverfull"
+          : carry === "documents"
+            ? p.category === "tote" || p.category === "laptop"
+            : true),
+    )
+    .slice(0, 3);
+  return (
+    <div className="finder">
+      <h3>Bắt đầu từ bạn</h3>
+      <label>
+        Bạn thường mang túi khi nào?
+        <select
+          value={use}
+          onChange={(e) => {
+            setUse(e.target.value);
+            setResult(false);
+          }}
+        >
+          <option value="work">Đi làm</option>
+          <option value="school">Đi học</option>
+          <option value="daily">Dạo phố, sinh hoạt hằng ngày</option>
+          <option value="laptop">Mang laptop</option>
+          <option value="gift">Tặng một người đặc biệt</option>
+        </select>
+      </label>
+      <label>
+        Bạn cần mang theo gì?
+        <select
+          value={carry}
+          onChange={(e) => {
+            setCarry(e.target.value);
+            setResult(false);
+          }}
+        >
+          <option value="personal">Vật dụng cá nhân gọn nhẹ</option>
+          <option value="documents">Tài liệu và đồ dùng hằng ngày</option>
+          <option value="laptop">Laptop và phụ kiện</option>
+        </select>
+      </label>
+      <label>
+        Ngân sách của bạn
+        <select
+          value={budget}
+          onChange={(e) => {
+            setBudget(e.target.value);
+            setResult(false);
+          }}
+        >
+          <option value="200000">Đến 200.000đ</option>
+          <option value="350000">Đến 350.000đ</option>
+          <option value="600000">Đến 600.000đ</option>
+        </select>
+      </label>
+      <button onClick={() => setResult(true)}>Xem gợi ý cho tôi</button>
+      {result && (
+        <div className="finder-results">
+          {suggestions.length ? (
+            suggestions.map((p) => (
+              <Link key={p.id} href={"/san-pham/" + p.id}>
+                <strong>{p.name}</strong>
+                <span>
+                  {money(p.price)} · Phù hợp nhu cầu và ngân sách đã chọn
+                </span>
+              </Link>
+            ))
+          ) : (
+            <p>
+              Chưa có mẫu phù hợp ngân sách này. Bạn có thể đổi ngân sách hoặc
+              xem toàn bộ bộ sưu tập.
+            </p>
+          )}
+          <small>Kiểm tra kích thước và vật dụng thực tế trước khi chọn.</small>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Collection() {
+  const products = useStore().catalog;
+  const { compare } = useStore();
+  const [cat, setCat] = useState("all"),
+    [mat, setMat] = useState("all"),
+    [search, setSearch] = useState(""),
+    [sort, setSort] = useState("featured"),
+    [find, setFind] = useState(false),
+    [max, setMax] = useState(1000000);
+  const { stock } = useStore();
+  const list = products
+    .filter(
+      (p) =>
+        (cat === "all" || p.category === cat) &&
+        (mat === "all" || p.material === mat) &&
+        p.name.toLowerCase().includes(search.toLowerCase()) &&
+        (stock.find((s) => s.id === p.id)?.price ?? p.price) <= max,
+    )
+    .sort((a, b) =>
+      sort === "low"
+        ? a.price - b.price
+        : sort === "high"
+          ? b.price - a.price
+          : 0,
+    );
+  return (
+    <div className="container section">
+      <div className="page-heading">
+        <span className="eyebrow">THOUGHTFULLY MADE, PERSONALLY CHOSEN</span>
+        <h1>Bộ sưu tập</h1>
+        <p>
+          Mỗi chất liệu một câu chuyện. Mỗi thiết kế một người bạn đồng hành.
+        </p>
+      </div>
+      <div className="catalog-toolbar">
+        <div className="search-field">
+          <Search size={20} />
+          <input
+            aria-label="Tìm sản phẩm"
+            placeholder="Tìm tên sản phẩm…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <button className="secondary" onClick={() => setFind(!find)}>
+          Giúp tôi chọn túi
+        </button>
+      </div>
+      {find && (
+        <div className="finder-inline">
+          <Recommender />
+        </div>
+      )}
+      <div className="catalog-layout">
+        <aside className="filters">
+          <h3>
+            <SlidersHorizontal size={18} /> Lọc sản phẩm
+          </h3>
+          <label>
+            Loại sản phẩm
+            <select value={cat} onChange={(e) => setCat(e.target.value)}>
+              <option value="all">Tất cả sản phẩm</option>
+              {Object.entries(categories).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Vật liệu
+            <select value={mat} onChange={(e) => setMat(e.target.value)}>
+              <option value="all">Tất cả vật liệu</option>
+              {Object.entries(materials).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Giá tối đa: {money(max)}
+            <input
+              type="range"
+              min={100000}
+              max={1000000}
+              step={50000}
+              value={max}
+              onChange={(e) => setMax(Number(e.target.value))}
+            />
+          </label>
+          <button
+            className="text-button"
+            onClick={() => {
+              setCat("all");
+              setMat("all");
+              setSearch("");
+              setMax(1000000);
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+          <div className="filter-note">
+            <Leaf size={24} />
+            <p>
+              Chọn chiếc túi vì điều bạn cần. Giữ chiếc túi vì điều bạn yêu.
+            </p>
+          </div>
+        </aside>
+        <div>
+          <div className="results-bar">
+            <span>{list.length} thiết kế</span>
+            <select
+              aria-label="Sắp xếp sản phẩm"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="featured">Nổi bật</option>
+              <option value="low">Giá tăng dần</option>
+              <option value="high">Giá giảm dần</option>
+            </select>
+          </div>
+          <div className="products-grid catalog-grid">
+            {list.map((p) => (
+              <ProductCard product={p} key={p.id} />
+            ))}
+          </div>
+          {!list.length && (
+            <div className="empty">
+              <h3>Chưa tìm thấy chiếc túi phù hợp.</h3>
+              <p>Thử điều chỉnh bộ lọc để khám phá thêm.</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {compare.length > 0 && (
+        <Link className="compare-bar" href="/so-sanh">
+          So sánh {compare.length} sản phẩm
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export function Detail({ slug }: { slug: string }) {
+  const products = useStore().catalog;
+  const p = products.find((p) => p.slug === slug);
+  const { stock, add, compare, setCompare, notice } = useStore();
+  const [selected, setSelected] = useState(""),
+    [image, setImage] = useState("");
+  if (!p)
+    return (
+      <div className="empty">
+        <h1>Chưa tìm thấy sản phẩm</h1>
+        <Link href="/bo-suu-tap">Về bộ sưu tập</Link>
+      </div>
+    );
+  const live = stock.find((s) => s.id === p.id);
+  const variants = live?.variants || [];
+  const v = variants.find((v) => v.id === selected) || variants[0];
+  return (
+    <div className="container section">
+      <div className="breadcrumbs">
+        <Link href="/bo-suu-tap">Bộ sưu tập</Link> / {p.name}
+      </div>
+      <div className="detail-grid">
+        <div>
+          <div className="detail-image">
+            <Img src={image || v?.image || p.images[0]} alt={p.name} />
+          </div>
+          <div className="thumbnails">
+            {[...new Set([...p.images, ...variants.map((v) => v.image)])].map(
+              (src) => (
+                <button
+                  key={src}
+                  onClick={() => setImage(src)}
+                  aria-label="Xem ảnh sản phẩm"
+                >
+                  <Img src={src} alt={p.name} />
+                </button>
+              ),
+            )}
+          </div>
+        </div>
+        <div className="detail-copy">
+          <span className="eyebrow">
+            {materials[p.material]} / {categories[p.category]}
+          </span>
+          <h1>{live?.name || p.name}</h1>
+          <div className="price">{money(live?.price ?? p.price)}</div>
+          <p>{p.description}</p>
+          <div className="detail-specs">
+            <div>
+              <span>Kích thước</span>
+              <strong>{p.size}</strong>
+            </div>
+            <div>
+              <span>Vật liệu</span>
+              <strong>{materials[p.material]}</strong>
+            </div>
+          </div>
+          <h4>Chọn mẫu sẽ nhận</h4>
+          <div className="variant-options">
+            {variants.map((item) => (
+              <button
+                className={v?.id === item.id ? "chosen" : ""}
+                key={item.id}
+                onClick={() => {
+                  setSelected(item.id);
+                  setImage(item.image);
+                }}
+              >
+                {item.label}
+                <small>
+                  {item.stock > 0 ? `Còn ${item.stock}` : "Hết hàng"}
+                </small>
+              </button>
+            ))}
+          </div>
+          <small>
+            Kiểm tra ảnh và mã mẫu trước khi đặt. Ảnh chính thức sẽ được bổ sung
+            khi nguồn mở lại.
+          </small>
+          <button
+            className="full add-to-cart"
+            disabled={!v || v.stock < 1}
+            onClick={() => add(p, v)}
+          >
+            <ShoppingBag size={19} />
+            {!live
+              ? "Đang tải tồn kho"
+              : v?.stock
+                ? "Thêm vào giỏ hàng"
+                : "Tạm hết hàng"}
+          </button>
+          <Link className="text-link" href="/gio-hang">
+            Xem giỏ hàng
+          </Link>
+          <div className="product-promises">
+            <span>
+              <Truck size={18} /> Phí giao hàng hiển thị trước khi đặt
+            </span>
+            <span>
+              <ShieldCheck size={18} /> Kiểm tra đơn trước khi xác nhận
+            </span>
+          </div>
+          <details open>
+            <summary>Công năng & lựa chọn</summary>
+            <p>
+              {p.category === "laptop"
+                ? "Đối chiếu kích thước máy và kích thước hữu dụng của túi. Chưa xác nhận tương thích theo từng model laptop."
+                : p.category === "tote"
+                  ? "Tham khảo kích thước để lựa chọn theo đồ dùng thường mang. Sức chứa cụ thể cần được kiểm chứng bằng ảnh thực tế."
+                  : "Phù hợp sắp xếp vật dụng cá nhân gọn nhẹ; đối chiếu kích thước trước khi mua."}
+            </p>
+          </details>
+          <details>
+            <summary>Chăm sóc chiếc túi</summary>
+            <p>{care}</p>
+          </details>
+          <details>
+            <summary>Giao hàng & đổi trả</summary>
+            <p>
+              Phí dự kiến 25.000đ tại TP.HCM, 35.000đ tại tỉnh thành khác; miễn
+              phí từ 500.000đ trong cấu hình hiện tại.{" "}
+              <Link href="/chinh-sach">Xem điều kiện chi tiết</Link>.
+            </p>
+          </details>
+        </div>
+      </div>
+      <section className="section">
+        <div className="section-heading">
+          <h2>Có thể bạn cũng yêu thích</h2>
+        </div>
+        <div className="products-grid">
+          {products
+            .filter((i) => i.id !== p.id)
+            .slice(0, 4)
+            .map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function Comparison() {
+  const products = useStore().catalog;
+  const { compare, setCompare, stock } = useStore();
+  const selected = products.filter((p) => compare.includes(p.id));
+  return (
+    <div className="container section">
+      <div className="page-heading">
+        <span className="eyebrow">SIDE BY SIDE</span>
+        <h1>Đặt cạnh nhau, chọn dễ hơn</h1>
+        <p>So sánh những điều quan trọng với nhu cầu của bạn.</p>
+      </div>
+      {!selected.length ? (
+        <div className="empty">
+          <p>Chọn tối đa ba mẫu trong Bộ sưu tập để bắt đầu.</p>
+          <Link className="button" href="/bo-suu-tap">
+            Khám phá sản phẩm
+          </Link>
+        </div>
+      ) : (
+        <div className="comparison">
+          {selected.map((p) => (
+            <article className="panel" key={p.id}>
+              <Img src={p.images[0]} alt={p.name} />
+              <h2>{p.name}</h2>
+              <strong>
+                {money(stock.find((s) => s.id === p.id)?.price ?? p.price)}
+              </strong>
+              <dl>
+                <dt>Loại túi</dt>
+                <dd>{categories[p.category]}</dd>
+                <dt>Vật liệu</dt>
+                <dd>{materials[p.material]}</dd>
+                <dt>Kích thước</dt>
+                <dd>{p.size}</dd>
+                <dt>Bảo quản</dt>
+                <dd>{care}</dd>
+              </dl>
+              <Link className="button full" href={"/san-pham/" + p.id}>
+                Xem sản phẩm
+              </Link>
+              <button
+                className="text-button"
+                onClick={() => setCompare(compare.filter((id) => id !== p.id))}
+              >
+                Bỏ khỏi so sánh
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
