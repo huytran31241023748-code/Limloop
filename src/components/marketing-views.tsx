@@ -61,77 +61,22 @@ import {
 } from "./store-context";
 export function Story() {
   return (
-    <>
-      <section className="container story-hero section story-editorial">
-        <Img
-          className="story-material"
-          src="/editorial/material-story.webp"
-          alt="Hoạt động tái chế nylon của Limloop và TokyoLife"
-        />
-        <h1>
-          Điều bị bỏ lại,
-          <br />
-          <em>vẫn có thể bắt đầu lại.</em>
-        </h1>
-        <p>
-          Limloop nhìn vật liệu đã qua sử dụng như một điểm khởi đầu. Qua thiết
-          kế và đôi bàn tay, chúng tiếp tục đồng hành cùng cuộc sống dưới một
-          hình dáng khác.
-        </p>
-      </section>
-      <div className="story-band">
-        <div className="container">
-          <Recycle size={110} />
-          <h2>
-            Vòng đời tiếp nối.
-            <br />
-            Giá trị được giữ lại.
-          </h2>
-        </div>
-      </div>
-      <section className="container section story-columns" data-reveal>
-        <article>
-          <span className="eyebrow">MATERIAL</span>
-          <h2>Từ nylon đến chất liệu</h2>
-          <p>
-            Nylon có thể được cắt, phối màu, se sợi rồi dệt thành bề mặt mới.
-            Một hướng xử lý khác sử dụng ép nhiệt. Những kỹ thuật khác nhau tạo
-            ra đặc trưng và yêu cầu bảo quản riêng.
-          </p>
-        </article>
-        <article>
-          <span className="eyebrow">PEOPLE</span>
-          <h2>Giá trị từ đôi bàn tay</h2>
-          <p>
-            Đội ngũ sản xuất có sự tham gia của người khiếm thính. Từng đường
-            dệt, đường may và khâu hoàn thiện là kết quả của tay nghề, sự tập
-            trung và thời gian.
-          </p>
-        </article>
-        <article>
-          <span className="eyebrow">EVERYDAY</span>
-          <h2>Câu chuyện tiếp tục cùng bạn</h2>
-          <p>
-            Giá trị của một chiếc túi còn nằm trong cách nó được sử dụng. Chọn
-            đúng nhu cầu, chăm sóc phù hợp và giữ lâu hơn là cách bạn tiếp tục
-            câu chuyện ấy.
-          </p>
-        </article>
-      </section>
-      <section className="container discovery">
+    <div className="container section retail-page craft-page">
+      <section className="craft-layout">
+        <Img src="/editorial/limloop-loom.webp" alt="Nghệ nhân Limloop dệt sợi nylon trên khung dệt" />
         <div>
-          <span className="eyebrow">YOUR NEXT CHAPTER</span>
-          <h2>
-            Chọn một chiếc túi.
-            <br />
-            Mang theo một câu chuyện.
-          </h2>
+          <h1>Một vòng đời mới cho vật liệu</h1>
+          <p>Limloop tạo ra túi và phụ kiện từ vật liệu đã qua sử dụng. Nylon có thể được ép nhiệt hoặc cắt, phối màu, se sợi và dệt thành bề mặt mới.</p>
+          <p>Đội ngũ sản xuất có sự tham gia của người khiếm thính. Từng đường dệt, đường may và khâu hoàn thiện đòi hỏi tay nghề, sự tập trung và thời gian.</p>
+          <Link className="text-link" href="/bo-suu-tap">Khám phá bộ sưu tập</Link>
         </div>
-        <Link className="button" href="/bo-suu-tap">
-          Khám phá bộ sưu tập
-        </Link>
       </section>
-    </>
+      <ol className="craft-steps" aria-label="Quy trình" data-reveal>
+        <li><Leaf size={24} /> Thu gom</li>
+        <li><Recycle size={24} /> Xử lý</li>
+        <li><ShoppingBag size={24} /> Hoàn thiện</li>
+      </ol>
+    </div>
   );
 }
 
@@ -146,44 +91,20 @@ export function Contact() {
     [],
   );
   return (
-    <div className="container section">
-      <div className="page-heading">
-        <span className="eyebrow">WE'RE HERE FOR YOU</span>
-        <h1>Bạn cần hỗ trợ gì?</h1>
-        <p>
-          Về một chiếc túi bạn đang cân nhắc, hay một đơn hàng cần được hỗ trợ.
-        </p>
-      </div>
-      <div className="contact-grid editorial-contact">
-        <div>
-          <h2>Mỗi câu hỏi đều đáng được lắng nghe.</h2>
-          <p>
-            Thông tin sản phẩm chưa rõ? Bạn muốn hỏi về vật liệu hoặc cách bảo
-            quản? Gửi yêu cầu để cuộc trò chuyện được lưu lại và theo dõi.
-          </p>
-          <div className="contact-item">
-            <Mail />
-            <div>
-              <strong>Hỗ trợ trong tài khoản</strong>
-              <p>Theo dõi phản hồi cùng lịch sử yêu cầu.</p>
-            </div>
-          </div>
-          <div className="contact-item">
-            <Package />
-            <div>
-              <strong>Đã có đơn hàng?</strong>
-              <p>Thêm mã đơn để xác định đúng sản phẩm và tình huống.</p>
-            </div>
-          </div>
-          <Link className="text-link" href="/chinh-sach">
-            Xem hướng dẫn và chính sách
-          </Link>
+    <div className="container section retail-page contact-page">
+      <div className="contact-layout">
+        <div className="contact-photos" aria-hidden="true">
+          <Img src="/editorial/limloop-pressed.webp" alt="" />
+          <Img src="/editorial/limloop-woven.webp" alt="" />
         </div>
-        <AuthGate>
+        <div className="contact-content">
+          <h1>Bạn cần hỗ trợ gì?</h1>
+          <p>Gửi thông tin về sản phẩm hoặc đơn hàng để Limloop hỗ trợ bạn.</p>
           <form
-            className="panel"
+            className="contact-form"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (!user) return;
               setBusy(true);
               try {
                 const r = await api("support", {
@@ -200,7 +121,6 @@ export function Contact() {
               }
             }}
           >
-            <h2>Bạn cần hỗ trợ điều gì?</h2>
             <label>
               Loại yêu cầu
               <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -227,11 +147,16 @@ export function Contact() {
                 placeholder="Chia sẻ để chúng mình hiểu rõ hơn nhé…"
               />
             </label>
-            <button className="full" disabled={busy}>
-              {busy ? "Đang gửi…" : "Gửi yêu cầu hỗ trợ"}
-            </button>
+            {user ? (
+              <button className="full" disabled={busy}>
+                {busy ? "Đang gửi…" : "Gửi yêu cầu hỗ trợ"}
+              </button>
+            ) : (
+              <Link className="button full" href="/tai-khoan">Đăng nhập để gửi yêu cầu</Link>
+            )}
           </form>
-        </AuthGate>
+          <Link className="text-link" href="/tai-khoan#don-cua-toi">Tra cứu đơn hàng của bạn</Link>
+        </div>
       </div>
     </div>
   );
@@ -239,8 +164,7 @@ export function Contact() {
 
 export function Policies() {
   return (
-    <div className="container section policy">
-      <span className="eyebrow">CLEAR BEFORE YOU CHOOSE</span>
+    <div className="container section policy retail-page">
       <h1>Hướng dẫn & điều kiện mua hàng</h1>
       <p>
         Kiểm tra thông tin sản phẩm, cấu hình và tổng tiền trước khi xác nhận.

@@ -25,3 +25,4 @@ scripts/prepare-placeholders.mjs chỉ dựng khung ảnh có nhãn. Không ch�
 - Danh mục ưu tiên ảnh gốc sắc nét, có nguồn trong src/data/image-sources.json. Ảnh Laptop Carry màu sáng vẫn là ảnh tham khảo.
 - Ảnh chủ đạo tách nền từ ảnh tote Limloop. Dấu ấn riêng sử dụng 12 ảnh xem trước theo kiểu dáng, chất liệu và tông màu.
 - Ảnh câu chuyện từ [TokyoLife và Limloop](https://tokyolife.vn/blog/post/limloop-hoi-sinh-tui-nylon-cho-vong-doi-moi).
+- Ảnh tư liệu mới trong `public/editorial/limloop-*.webp` được chuyển sang WebP từ ảnh gốc của Limloop. [Khung dệt tại xưởng](https://limloop.com/wp-content/uploads/2024/08/IMG_8603.jpg), [nylon dệt](https://limloop.com/wp-content/uploads/2024/08/C1509T01.jpg), [nylon ép](https://limloop.com/wp-content/uploads/2024/08/IMG_7948.jpg), [túi và ví thành phẩm](https://limloop.com/wp-content/uploads/2024/08/TUITAICHE.jpg).
