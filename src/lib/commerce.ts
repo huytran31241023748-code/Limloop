@@ -5,7 +5,7 @@ export function shippingFor(region: string, subtotal: number) {
 }
 export async function expireOrders(db: Executor) {
   const { rows } = await db.query(
-    "SELECT * FROM orders WHERE status='pending' AND payment='unpaid' AND expires_at<now() FOR UPDATE",
+    "SELECT * FROM orders WHERE status='pending' AND payment='unpaid' AND expires_at<=clock_timestamp() FOR UPDATE",
   );
   for (const o of rows) await releaseOrder(db, o, "expired");
 }
@@ -20,6 +20,25 @@ export async function releaseOrder(db: Executor, o: any, status: string) {
     "UPDATE orders SET status=$1,expires_at=NULL,payment=CASE WHEN payment='demo_paid' THEN 'demo_refunded' ELSE payment END WHERE id=$2",
     [status, o.id],
   );
+}
+export async function confirmQrOrder(userId: string, id: string) {
+  return transaction(async (db) => {
+    const { rows } = await db.query(
+      "SELECT * FROM orders WHERE id=$1 AND user_id=$2 FOR UPDATE",
+      [id, userId],
+    );
+    const order = rows[0];
+    if (!order || order.payment_method !== "qr") return false;
+    if (order.payment === "demo_paid") return true;
+    if (order.status !== "pending" || order.payment !== "unpaid") return false;
+    const updated = await db.query(
+      "UPDATE orders SET payment='demo_paid',status='confirmed',expires_at=NULL WHERE id=$1 AND expires_at>clock_timestamp() RETURNING id",
+      [id],
+    );
+    if (updated.rows.length) return true;
+    await releaseOrder(db, order, "expired");
+    return false;
+  });
 }
 export async function createOrder(
   userId: string,
@@ -87,7 +106,7 @@ export async function createOrder(
         shipping,
         subtotal + shipping,
         JSON.stringify(input.address),
-        cod ? null : new Date(Date.now() + 30 * 60000),
+        cod ? null : new Date(Date.now() + (method === "qr" ? 10 : 30) * 60000),
         method,
         cod ? "confirmed" : "pending",
         cod ? "cod_due" : "unpaid",

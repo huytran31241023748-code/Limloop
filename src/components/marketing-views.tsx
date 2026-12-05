@@ -173,8 +173,9 @@ export function Policies() {
         <summary>Đặt hàng và thanh toán</summary>
         <p>
           Chọn mẫu, thêm vào giỏ và nhập địa chỉ. Hệ thống kiểm tra hàng khả
-          dụng trước khi lưu đơn. Thanh toán khi nhận hàng. Đơn chờ thanh toán
-          được giữ hàng 30 phút, sau đó tự hết hạn khi hệ thống kiểm tra.
+          dụng trước khi lưu đơn. Bạn có thể chọn QR Code hoặc thanh toán khi
+          nhận hàng. Đơn QR được giữ trong 10 phút để xác nhận. Sau thời hạn
+          này, đơn hết hiệu lực và sản phẩm được trả về kho.
         </p>
       </details>
       <details>

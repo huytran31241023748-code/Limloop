@@ -28,6 +28,14 @@
   font-weight: 400;
   margin-top: 4px;
 }
+.qr-checkout { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.qr-checkout p { margin: 0; }
+.qr-countdown { display: flex; align-items: center; gap: 7px; color: var(--green); }
+.qr-countdown [role="timer"] { font-variant-numeric: tabular-nums; }
+.qr-checkout-code { display: block; max-width: 100%; }
+.qr-checkout-code img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.order-thanks { max-width: 680px; margin-inline: auto; padding: clamp(24px, 6vw, 68px); text-align: center; }
+.order-thanks .purchase-steps, .order-thanks .button-row { justify-content: center; }
 .demo-card {
   background: linear-gradient(135deg, #1c513e, #315c58);
   border-radius: 12px;

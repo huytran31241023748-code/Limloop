@@ -59,6 +59,7 @@ const address = {
 const order = (
   await a("orders", {
     key: randomUUID(),
+    paymentMethod: "qr",
     items: [{ variantId: v.id, quantity: 1 }],
     address,
   })
@@ -67,8 +68,19 @@ assert.ok(order.id);
 assert.equal((await b("orders/" + order.id)).status, 404);
 const detail = await a("orders/" + order.id);
 assert.ok(detail.data.qr?.startsWith("data:image/png;base64,"));
+assert.equal(detail.data.qrUrl, `${base}/don-hang/${order.id}`);
+const remaining = new Date(detail.data.expires_at).getTime() - detail.data.serverTime;
+assert.ok(remaining > 590_000 && remaining <= 600_000, `QR remaining: ${remaining}`);
 assert.equal(
-  (await a("orders/" + order.id, { action: "demo-pay" })).status,
+  (await b("orders/" + order.id, { action: "confirm-qr" })).status,
+  409,
+);
+assert.equal(
+  (await a("orders/" + order.id, { action: "confirm-qr" })).status,
+  200,
+);
+assert.equal(
+  (await a("orders/" + order.id, { action: "confirm-qr" })).status,
   200,
 );
 assert.equal((await a("orders/" + order.id)).data.payment, "demo_paid");
@@ -85,8 +97,8 @@ assert.equal(
 );
 assert.equal((await a("orders/" + order.id, { action: "cancel" })).status, 200);
 assert.equal(
-  (await a("orders/" + order.id, { action: "demo-pay" })).status,
-  400,
+  (await a("orders/" + order.id, { action: "confirm-qr" })).status,
+  409,
 );
 assert.equal(
   (await a("account", { name: address.name, addresses: [address] })).status,
@@ -125,20 +137,20 @@ assert.equal(
   ).status,
   200,
 );
-const card = (
-  await a("orders", {
+const card = await a("orders", {
     key: randomUUID(),
     paymentMethod: "card",
     items: [{ variantId: v.id, quantity: 1 }],
     address,
-  })
-).data;
-assert.equal((await a("orders/" + card.id)).data.qr, null);
-assert.equal(
-  (await a("orders/" + card.id, { action: "demo-pay" })).status,
-  200,
-);
-await a("orders/" + card.id, { action: "cancel" });
+});
+if (process.env.DEMO_PAYMENTS === "true") {
+  assert.equal(card.status, 200);
+  assert.equal((await a("orders/" + card.data.id)).data.qr, null);
+  assert.equal((await a("orders/" + card.data.id, { action: "demo-pay" })).status, 200);
+  await a("orders/" + card.data.id, { action: "cancel" });
+} else {
+  assert.equal(card.status, 400);
+}
 const cod = (
   await a("orders", {
     key: randomUUID(),
@@ -150,6 +162,7 @@ const cod = (
 assert.equal(cod.status, "confirmed");
 assert.equal(cod.payment, "cod_due");
 assert.equal(cod.expires_at, null);
+assert.equal((await a("orders/" + cod.id, { action: "confirm-qr" })).status, 409);
 assert.equal((await a("orders/" + cod.id, { action: "demo-pay" })).status, 400);
 console.log(
   "PASS: đăng ký, phiên đăng nhập, phân quyền, CSRF, tạo đơn, QR, thanh toán demo, hủy, đánh giá, địa chỉ, đặt làm và hỗ trợ.",

@@ -88,6 +88,9 @@ export function Account() {
       notice(
         register ? "Chào mừng bạn đến với Limloop." : "Đăng nhập thành công.",
       );
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next && /^\/don-hang\/LL-[A-Z0-9]+(?:\/cam-on)?$/.test(next))
+        router.replace(next);
     } catch (e: any) {
       notice(e.message);
     } finally {

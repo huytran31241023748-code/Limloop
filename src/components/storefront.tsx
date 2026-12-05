@@ -173,7 +173,8 @@ export default function Storefront({ route }: { route: string[] }) {
   else if (page === "gio-hang") content = <Cart />;
   else if (page === "thanh-toan") content = <Checkout />;
   else if (page === "tai-khoan") content = <Account />;
-  else if (page === "don-hang") content = <Order id={route[1]} />;
+  else if (page === "don-hang" && route[1])
+    content = <Order key={`${route[1]}/${route[2] || ""}`} id={route[1]} thanks={route[2] === "cam-on"} />;
   else if (page === "so-sanh") content = <Comparison />;
   else if (page === "quan-tri") content = <Admin />;
   else if (page === "chinh-sach") content = <Policies />;

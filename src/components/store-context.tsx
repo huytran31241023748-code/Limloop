@@ -107,8 +107,8 @@ export const status: Record<string, string> = {
   open: "Đã tiếp nhận",
   resolved: "Đã xử lý",
   unpaid: "Chưa thanh toán",
-  demo_paid: "Đơn cũ đã xác nhận",
-  demo_refunded: "Đơn cũ đã hủy",
+  demo_paid: "Đã xác nhận thanh toán",
+  demo_refunded: "Đã hủy xác nhận thanh toán",
   cod_due: "Thu tiền khi nhận hàng",
   cod_paid: "Đã ghi nhận thu tiền COD",
 };
@@ -152,7 +152,7 @@ export function Img({
   return <img className={className} src={src} alt={alt} loading="lazy" />;
 }
 
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({ children, returnTo }: { children: ReactNode; returnTo?: string }) {
   const { user } = useStore();
   return user ? (
     <>{children}</>
@@ -163,7 +163,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <p>
         Đăng nhập để lưu yêu cầu, thông tin nhận hàng và theo dõi đơn của bạn.
       </p>
-      <Link className="button" href="/tai-khoan">
+      <Link className="button" href={returnTo ? `/tai-khoan?next=${encodeURIComponent(returnTo)}` : "/tai-khoan"}>
         Đăng nhập / Đăng ký
       </Link>
     </div>

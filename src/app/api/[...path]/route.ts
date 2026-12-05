@@ -7,6 +7,7 @@ import { currentUser, newSession, logout, rateLimit } from "@/lib/auth";
 import { query, transaction } from "@/lib/db";
 import {
   createOrder,
+  confirmQrOrder,
   listCatalog,
   expireOrders,
   releaseOrder,
@@ -130,21 +131,20 @@ async function run(
           );
         if (id) {
           const order = rows[0];
-          const qr =
-            process.env.DEMO_PAYMENTS === "true" &&
-            order.status === "pending" &&
-            order.payment_method === "qr"
-              ? await QRCode.toDataURL(
-                  JSON.stringify({
-                    mode: "DEMO-NO-TRANSFER",
-                    order: order.id,
-                    amount: order.total,
-                    reference: order.id,
-                  }),
-                  { width: 280, margin: 2 },
-                )
+          const qrUrl =
+            order.status === "pending" && order.payment_method === "qr"
+              ? new URL(
+                  `/don-hang/${encodeURIComponent(order.id)}`,
+                  process.env.APP_ORIGIN || new URL(req.url).origin,
+                ).href
               : null;
-          return NextResponse.json({ ...order, qr });
+          const qr = qrUrl
+            ? await QRCode.toDataURL(qrUrl, { width: 320, margin: 4 })
+            : null;
+          return NextResponse.json(
+            { ...order, qr, qrUrl, serverTime: Date.now() },
+            { headers: { "Cache-Control": "private, no-store" } },
+          );
         }
         return NextResponse.json(rows);
       }
@@ -168,11 +168,20 @@ async function run(
           })
           .parse(body);
         if (
-          input.paymentMethod !== "cod" &&
+          input.paymentMethod === "card" &&
           process.env.DEMO_PAYMENTS !== "true"
         )
-          throw Error("Vui lòng chọn thanh toán khi nhận hàng.");
+          throw Error("Vui lòng chọn QR Code hoặc thanh toán khi nhận hàng.");
         return NextResponse.json(await createOrder(user.id, input));
+      }
+      if (body.action === "confirm-qr") {
+        const confirmed = await confirmQrOrder(user.id, id);
+        return confirmed
+          ? NextResponse.json({ ok: true })
+          : NextResponse.json(
+              { error: "Đơn đã hết hạn hoặc không thể thanh toán." },
+              { status: 409 },
+            );
       }
       return NextResponse.json(
         await transaction(async (db) => {
@@ -192,8 +201,8 @@ async function run(
           if (body.action === "demo-pay") {
             if (process.env.DEMO_PAYMENTS !== "true")
               throw Error("Phương thức thanh toán này không khả dụng.");
-            if (o.payment_method === "cod")
-              throw Error("COD orders do not use online payment.");
+            if (o.payment_method !== "card")
+              throw Error("Thao tác này chỉ áp dụng cho đơn thanh toán thẻ.");
             if (o.payment === "demo_paid" && o.status !== "cancelled")
               return { ok: true };
             if (o.status !== "pending")

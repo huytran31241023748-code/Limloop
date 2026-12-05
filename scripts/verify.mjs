@@ -13,7 +13,7 @@ const env = {
     "postgres",
   ),
   APP_ORIGIN: base,
-  DEMO_PAYMENTS: "true",
+  DEMO_PAYMENTS: process.env.DEMO_PAYMENTS ?? "false",
   ADMIN_EMAIL: "verification-admin@example.test",
   ADMIN_INITIAL_PASSWORD: password,
   TEST_BASE_URL: base,

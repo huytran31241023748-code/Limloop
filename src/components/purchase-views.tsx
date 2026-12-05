@@ -176,6 +176,7 @@ export function Checkout() {
       name: user?.name || "",
     }),
     [agree, setAgree] = useState(false),
+    [paymentMethod, setPaymentMethod] = useState<"cod" | "qr">("cod"),
     [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const subtotal = cart.reduce(
@@ -194,7 +195,7 @@ export function Checkout() {
     try {
       const o = await api("orders", {
         key,
-        paymentMethod: "cod",
+        paymentMethod,
         items: cart.map((i) => ({
           variantId: i.variantId,
           quantity: i.quantity,
@@ -248,11 +249,15 @@ export function Checkout() {
               )}
               <AddressFields address={address} setAddress={setAddress} />
               <h3>Phương thức thanh toán</h3>
-              <div className="payment-option chosen">
-                <span>
-                  <strong>Thanh toán khi nhận hàng (COD)</strong>
-                  <small>Thanh toán khi đơn được giao thành công.</small>
-                </span>
+              <div className="payment-methods" role="radiogroup" aria-label="Phương thức thanh toán">
+                <label className={"payment-option" + (paymentMethod === "cod" ? " chosen" : "")}>
+                  <input type="radio" name="payment-method" value="cod" checked={paymentMethod === "cod"} onChange={() => setPaymentMethod("cod")} />
+                  <span><strong>Thanh toán khi nhận hàng (COD)</strong><small>Thanh toán khi đơn được giao thành công.</small></span>
+                </label>
+                <label className={"payment-option" + (paymentMethod === "qr" ? " chosen" : "")}>
+                  <input type="radio" name="payment-method" value="qr" checked={paymentMethod === "qr"} onChange={() => setPaymentMethod("qr")} />
+                  <span><strong>QR Code để thanh toán</strong><small>Mã QR được giữ trong 10 phút sau khi tạo đơn.</small></span>
+                </label>
               </div>
               <label className="checkbox">
                 <input
@@ -291,10 +296,12 @@ export function Checkout() {
                 <strong>{money(subtotal + shipping)}</strong>
               </div>
               <button className="full" disabled={busy || !agree}>
-                {busy ? "Đang kiểm tra và tạo đơn…" : "Xác nhận đặt hàng"}
+                {busy ? "Đang kiểm tra và tạo đơn…" : paymentMethod === "qr" ? "Tạo mã QR" : "Xác nhận đặt hàng"}
               </button>
               <small>
-                Đơn COD được xác nhận sau khi kiểm tra hàng khả dụng.
+                {paymentMethod === "qr"
+                  ? "Sau khi tạo mã, bạn có 10 phút để xác nhận thanh toán."
+                  : "Đơn COD được xác nhận sau khi kiểm tra hàng khả dụng."}
               </small>
             </aside>
           </form>
@@ -304,7 +311,64 @@ export function Checkout() {
   );
 }
 
-export function Order({ id }: { id: string }) {
+function QrCheckout({ order, onRefresh }: {
+  order: { id: string; total: number; expires_at: string; serverTime: number; qr: string; qrUrl: string };
+  onRefresh: () => Promise<void>;
+}) {
+  const { notice, refresh } = useStore();
+  const router = useRouter();
+  const expires = new Date(order.expires_at).getTime();
+  const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((expires - order.serverTime) / 1000)));
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const deadline = Date.now() + expires - order.serverTime;
+    const tick = () => setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [expires, order.serverTime]);
+  useEffect(() => {
+    if (seconds === 0) void onRefresh();
+  }, [seconds]);
+  const confirmPayment = async () => {
+    if (!seconds || busy) return;
+    setBusy(true);
+    try {
+      await api("orders/" + order.id, { action: "confirm-qr" });
+      router.replace(`/don-hang/${order.id}/cam-on`);
+    } catch (e: any) {
+      notice(e.message);
+      await onRefresh();
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const clock = [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  return (
+    <section className="qr-checkout" aria-label="QR Code để thanh toán">
+      <h2>QR Code để thanh toán</h2>
+      <div className="qr-countdown">
+        <Clock size={17} aria-hidden="true" />
+        {seconds > 0 ? <><span>Còn lại</span> <strong role="timer">{clock}</strong></> : <strong role="status">Mã QR đã hết hạn</strong>}
+      </div>
+      {seconds > 0 && (
+        <>
+          <a className="qr-checkout-code" href={order.qrUrl} aria-label="Mở trang đơn hàng từ mã QR">
+            <img src={order.qr} width={218} height={218} alt={`Mã QR của đơn hàng ${order.id}`} />
+          </a>
+          <p>Quét mã để mở đơn hàng trên điện thoại.</p>
+        </>
+      )}
+      <p><strong>{money(order.total)}</strong></p>
+      <button type="button" className="full" onClick={confirmPayment} disabled={!seconds || busy}>
+        {busy ? "Đang xác nhận…" : "Xác nhận thanh toán"}
+      </button>
+    </section>
+  );
+}
+
+export function Order({ id, thanks = false }: { id: string; thanks?: boolean }) {
   const { user, notice, refresh } = useStore();
   const { data: o, error, load } = useData("orders/" + id, !!user);
   const [busy, setBusy] = useState(false),
@@ -326,13 +390,24 @@ export function Order({ id }: { id: string }) {
   };
   return (
     <div className="container section retail-page">
-      <AuthGate>
+      <AuthGate returnTo={`/don-hang/${id}${thanks ? "/cam-on" : ""}`}>
         {error ? (
           <div className="empty">
             <p>{error}</p>
           </div>
         ) : !o ? (
           <Busy />
+        ) : thanks && o.payment === "demo_paid" && o.payment_method === "qr" ? (
+          <section className="panel order-thanks">
+            <CheckCircle2 size={48} aria-hidden="true" />
+            <h1>Cảm ơn bạn đã đặt hàng!</h1>
+            <p>Đơn hàng <strong>{o.id}</strong> đã được xác nhận.</p>
+            <PurchaseSteps current={2} />
+            <div className="button-row">
+              <Link className="button" href={`/don-hang/${o.id}`}>Xem chi tiết đơn hàng</Link>
+              <Link className="button secondary" href="/bo-suu-tap">Tiếp tục mua sắm</Link>
+            </div>
+          </section>
         ) : (
           <>
             <div className="page-heading">
@@ -384,7 +459,15 @@ export function Order({ id }: { id: string }) {
                 </div>
               </div>
               <aside className="order-summary">
-                {o.status === "pending" ? (
+                {o.status === "pending" && o.qr ? (
+                  <QrCheckout key={o.id} order={o} onRefresh={load} />
+                ) : o.status === "expired" && o.payment_method === "qr" ? (
+                  <div>
+                    <h2>Mã QR đã hết hạn</h2>
+                    <p>Đơn đã hết thời gian xác nhận.</p>
+                    <Link className="button secondary" href="/bo-suu-tap">Chọn lại sản phẩm</Link>
+                  </div>
+                ) : o.status === "pending" ? (
                   <div>
                     <h2>Đơn đang chờ xử lý</h2>
                     <p>

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 process.env.LOCAL_DB_PATH = "memory://";
 process.env.DATABASE_URL = "";
 const { query, transaction, database } = await import("../src/lib/db");
-const { createOrder, expireOrders, releaseOrder, shippingFor } =
+const { createOrder, confirmQrOrder, expireOrders, releaseOrder, shippingFor } =
   await import("../src/lib/commerce");
 const { customPrice } = await import("../src/lib/catalog");
 const uid = randomUUID();
@@ -71,6 +71,8 @@ test("expired reservations release stock exactly once", async () => {
     "UPDATE orders SET expires_at=now()-interval '1 minute' WHERE id=$1",
     [o.id],
   );
+  assert.equal(await confirmQrOrder(uid, o.id), false);
+  assert.equal(await confirmQrOrder(uid, o.id), false);
   await transaction(expireOrders);
   await transaction(expireOrders);
   assert.equal(
