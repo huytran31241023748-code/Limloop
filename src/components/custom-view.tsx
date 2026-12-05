@@ -65,6 +65,7 @@ export function Custom() {
   const [model, setModel] = useState("tote"),
     [material, setMaterial] = useState("nylon-ep"),
     [color, setColor] = useState("ocean"),
+    [closeup, setCloseup] = useState(false),
     [note, setNote] = useState(""),
     [busy, setBusy] = useState(false),
     [request, setRequest] = useState("");
@@ -88,10 +89,10 @@ export function Custom() {
     }
   };
   return (
-    <div className="container section custom-page">
+    <div className="container section custom-page retail-page">
       <div className="page-heading">
         <h1>Dấu ấn riêng</h1>
-        <p>Chọn kiểu túi, vật liệu và bảng màu cho món đồ của bạn.</p>
+        <p>Phối một chiếc túi theo cách của bạn.</p>
       </div>
       {request ? (
         <div className="empty panel">
@@ -108,9 +109,9 @@ export function Custom() {
       ) : (
         <div className="custom-grid">
           <div className="custom-preview">
-            <Img
+            <div className="custom-photo-frame"><img
               key={preview}
-              className="custom-model-photo"
+              className={closeup ? "custom-model-photo is-closeup" : "custom-model-photo"}
               src={preview}
               alt={
                 m.name +
@@ -119,10 +120,11 @@ export function Custom() {
                 ", " +
                 colors[color as keyof typeof colors]
               }
-            />
-            <div>
-              <h2>{m.name}</h2>
-              <p>Ảnh xem trước. Họa tiết thay đổi theo từng mẻ vật liệu.</p>
+            /></div>
+            <div className="custom-gallery">
+              <button type="button" aria-label="Xem toàn bộ sản phẩm" aria-pressed={!closeup} onClick={() => setCloseup(false)}><Img src={preview} alt="" /></button>
+              <button type="button" aria-label="Xem cận chất liệu" aria-pressed={closeup} onClick={() => setCloseup(true)}><Img src={preview} alt="" /></button>
+              <p>Họa tiết thay đổi theo từng mẻ vật liệu.</p>
             </div>
           </div>
           <div className="custom-config">
@@ -137,6 +139,7 @@ export function Custom() {
                   onClick={() => {
                     setModel(item.id);
                     setMaterial("nylon-ep");
+                    setCloseup(false);
                   }}
                 >
                   {item.name}
@@ -165,12 +168,12 @@ export function Custom() {
                   onClick={() => setColor(value)}
                   className={color === value ? "swatch chosen" : "swatch"}
                 >
-                  <span className={value} />
+                  <span className="swatch-sample"><Img src={customPreviewImage(model, material, value)} alt="" /></span>
                   {label}
                 </button>
               ))}
             </div>
-            <label>
+            <details className="custom-note"><summary>Thêm yêu cầu cho thiết kế</summary><label>
               Mong muốn thêm của bạn
               <textarea
                 value={note}
@@ -178,7 +181,7 @@ export function Custom() {
                 maxLength={1000}
                 placeholder="Bạn muốn chiếc túi đồng hành trong những dịp nào?"
               />
-            </label>
+            </label></details>
             <p className="custom-summary" aria-live="polite">
               {m.name} · {materials[material]} ·{" "}
               {colors[color as keyof typeof colors]}
@@ -203,9 +206,9 @@ export function Custom() {
         </div>
       )}
       <ol className="custom-process">
-        <li>Chọn cấu hình</li>
-        <li>Duyệt báo giá</li>
-        <li>Theo dõi đơn hàng</li>
+        <li><span aria-hidden="true">1</span> Chọn cấu hình</li>
+        <li><span aria-hidden="true">2</span> Duyệt báo giá</li>
+        <li><span aria-hidden="true">3</span> Theo dõi đơn hàng</li>
       </ol>
     </div>
   );

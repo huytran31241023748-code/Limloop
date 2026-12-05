@@ -262,13 +262,10 @@ function Header({ page }: { page: string }) {
       <a className="skip" href="#main">
         Đến nội dung chính
       </a>
-      <div className="announcement">
-        Một vòng đời mới cho vật liệu. Một dấu ấn riêng cho bạn.
-      </div>
       <header className="header">
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label="Limloop trang chủ">
-            limloop<span>YOU MATTER.</span>
+            limloop
           </Link>
           <nav className={open ? "nav open" : "nav"} aria-label="Menu chính">
             {nav.map(([url, label]) => (
@@ -325,17 +322,12 @@ function Header({ page }: { page: string }) {
 
 function Footer() {
   return (
-    <footer>
+    <footer className="retail-footer">
       <div className="container footer-grid">
         <div>
           <Link href="/" className="brand">
-            limloop<span>YOU MATTER.</span>
+            limloop
           </Link>
-          <p>
-            Vật liệu có thêm vòng đời.
-            <br />
-            Bạn có thêm một người bạn đồng hành.
-          </p>
         </div>
         <div>
           <h4>Khám phá</h4>
@@ -350,24 +342,9 @@ function Footer() {
           <Link href="/chinh-sach#bao-mat">Chính sách bảo mật</Link>
           <Link href="/lien-he">Liên hệ</Link>
         </div>
-        <div>
-          <h4>Mỗi lựa chọn đều có ý nghĩa</h4>
-          <p>
-            Chọn vì công năng.
-            <br />
-            Yêu vì câu chuyện.
-            <br />
-            Giữ lâu vì sự gắn bó.
-          </p>
-          <span className="footer-symbol">
-            <Recycle size={32} />
-            <Heart size={28} />
-          </span>
-        </div>
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Limloop</span>
-        <span>Thiết kế để dùng lâu hơn.</span>
       </div>
     </footer>
   );

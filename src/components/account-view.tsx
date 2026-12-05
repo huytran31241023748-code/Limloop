@@ -49,6 +49,7 @@ import {
   useStore,
   api,
   status,
+  OrderProgress,
   Busy,
   Img,
   AuthGate,
@@ -182,10 +183,10 @@ export function Account() {
       </div>
     );
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <div className="section-heading">
         <div>
-          <h1>Xin chào, {user.name.split(" ").at(-1)}</h1>
+          <h1>Tài khoản của tôi</h1>
           <p>{user.email}</p>
         </div>
         <div className="button-row">
@@ -207,6 +208,7 @@ export function Account() {
           </button>
         </div>
       </div>
+      <div className="account-shell">
       <nav className="account-jump" aria-label="Mục trong tài khoản">
         <a href="#don-cua-toi">Đơn hàng</a>
         <a href="#yeu-cau-dat-lam">Yêu cầu đặt làm</a>
@@ -216,26 +218,32 @@ export function Account() {
       <div className="account-grid">
         <div>
           <section className="panel" id="don-cua-toi">
-            <h2>Đơn hàng của tôi</h2>
+            <h2>Đơn hàng gần đây</h2>
             {orders === null ? (
               <Busy />
             ) : orders.length ? (
               orders.map((o: any) => (
                 <Link
-                  className="list-row"
+                  className="account-order-card"
                   href={"/don-hang/" + o.id}
                   key={o.id}
                 >
-                  <div>
+                  <div className="account-order-top">
                     <strong>{o.id}</strong>
                     <p>
                       {new Date(o.created_at).toLocaleDateString("vi-VN")} ·{" "}
                       {o.items.length} sản phẩm
                     </p>
                   </div>
-                  <div>
-                    <strong>{money(o.total)}</strong>
-                    <p className="badge">{status[o.status]}</p>
+                  {o.items[0] && (
+                    <div className="account-order-item">
+                      <Img src={o.items[0].image} alt="" />
+                      <strong>{o.items[0].name}</strong>
+                    </div>
+                  )}
+                  <OrderProgress state={o.status} />
+                  <div className="account-order-total">
+                    <span>{status[o.status]}</span><strong>{money(o.total)}</strong>
                   </div>
                 </Link>
               ))
@@ -397,6 +405,7 @@ export function Account() {
             <button className="secondary">Lưu địa chỉ mới</button>
           </form>
         </aside>
+      </div>
       </div>
     </div>
   );

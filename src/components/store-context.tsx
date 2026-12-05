@@ -112,6 +112,25 @@ export const status: Record<string, string> = {
   cod_due: "Thu tiền khi nhận hàng",
   cod_paid: "Đã ghi nhận thu tiền COD",
 };
+export function OrderProgress({ state }: { state: string }) {
+  const steps = [
+    ["confirmed", "Đã xác nhận"],
+    ["processing", "Đang chuẩn bị"],
+    ["shipping", "Đang giao"],
+    ["completed", "Hoàn tất"],
+  ];
+  const current = steps.findIndex(([key]) => key === state);
+  if (current < 0) return null;
+  return (
+    <ol className="order-progress" aria-label="Trạng thái giao hàng">
+      {steps.map(([key, label], index) => (
+        <li key={key} data-reached={index <= current} aria-current={index === current ? "step" : undefined}>
+          <span aria-hidden="true" />{label}
+        </li>
+      ))}
+    </ol>
+  );
+}
 export function Busy() {
   return (
     <div className="loading">

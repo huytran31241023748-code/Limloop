@@ -49,6 +49,7 @@ import {
   useStore,
   api,
   status,
+  OrderProgress,
   Busy,
   Img,
   AuthGate,
@@ -77,9 +78,8 @@ export function Cart() {
       ),
     );
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <div className="page-heading checkout-heading">
-        <span className="eyebrow">YOUR EVERYDAY COMPANIONS</span>
         <h1>Giỏ hàng của bạn</h1>
         <PurchaseSteps current={0} />
       </div>
@@ -212,9 +212,8 @@ export function Checkout() {
     }
   };
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <div className="page-heading">
-        <span className="eyebrow">ONE STEP CLOSER</span>
         <h1>Hoàn tất thông tin đặt hàng</h1>
         <PurchaseSteps current={1} />
       </div>
@@ -326,7 +325,7 @@ export function Order({ id }: { id: string }) {
     }
   };
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <AuthGate>
         {error ? (
           <div className="empty">
@@ -337,16 +336,13 @@ export function Order({ id }: { id: string }) {
         ) : (
           <>
             <div className="page-heading">
-              <span className="eyebrow">YOUR ORDER</span>
               <h1>Đơn hàng {o.id}</h1>
-              {o.status !== "pending" && o.status !== "cancelled" && (
-                <PurchaseSteps current={2} />
-              )}
               <p>
                 <span className="badge">{status[o.status]}</span>{" "}
                 <span>{status[o.payment]}</span>
               </p>
             </div>
+            <OrderProgress state={o.status} />
             <div className="checkout-grid">
               <div>
                 <div className="panel">

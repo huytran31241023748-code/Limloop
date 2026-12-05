@@ -136,16 +136,11 @@ function EditorialHero() {
   return (
     <section className="editorial-hero" ref={stage}>
       <div className="editorial-stage">
-        <h1>
+        <h1 aria-label="Mang chất riêng">
           <span>Mang</span>
-          <span>chất</span>
-          <span>riêng.</span>
+          <span className="campaign-middle" aria-hidden="true"><b>C</b><b>hất</b></span>
+          <span>riêng</span>
         </h1>
-        <div className="editorial-type-outline" aria-hidden="true">
-          <span>Mang</span>
-          <span>chất</span>
-          <span>riêng.</span>
-        </div>
         <img
           src="/editorial/hero-tote-cutout.webp"
           alt="Túi tote Limloop từ nylon ép nhiều màu"
@@ -157,7 +152,7 @@ function EditorialHero() {
           Khám phá bộ sưu tập
         </Link>
         <a className="text-link" href="#chat-lieu">
-          Khám phá chất liệu
+          Cuộn để khám phá
         </a>
       </div>
     </section>
@@ -166,46 +161,23 @@ function EditorialHero() {
 
 export function Home() {
   const products = useStore().catalog;
+  const bird = products.find((product) => product.id === "tote-true-colors-bird");
   return (
     <>
       <EditorialHero />
-      <section
-        className="container material-editorial"
-        id="chat-lieu"
-        data-reveal
-      >
-        <div className="material-editorial-image">
-          <Img
-            src="/editorial/nylon-detail.webp"
-            alt="Ảnh cận bề mặt nylon ép"
-          />
-        </div>
-        <div className="material-editorial-copy">
-          <span className="eyebrow">Từ vật liệu đến chiếc túi</span>
-          <h2>Nhìn gần hơn.</h2>
-          <p>
-            Những mảng màu từ nylon đã qua sử dụng tạo nên họa tiết riêng cho
-            từng chiếc túi.
-          </p>
-          <Link className="text-link" href="/cau-chuyen">
-            Câu chuyện Limloop
-          </Link>
-        </div>
-      </section>
-      <section className="values-strip">
-        <div className="container">
-          {[
-            [Recycle, "Vật liệu có vòng đời mới"],
-            [Heart, "Giá trị từ đôi bàn tay"],
-            [Package, "Chọn đúng mẫu bạn yêu"],
-            [ShieldCheck, "Thông tin mua hàng rõ ràng"],
-          ].map(([Icon, title]: any) => (
-            <div key={title}>
-              <Icon size={22} />
-              <span>{title}</span>
-            </div>
-          ))}
-        </div>
+      <section className="campaign-spread" id="chat-lieu" aria-label="Thiết kế và chất liệu" data-reveal>
+        <Link className="campaign-look" href={bird ? `/san-pham/${bird.slug}` : "/bo-suu-tap"}>
+          <Img src="/editorial/campaign-lifestyle.webp" alt="Gợi ý phối túi tote nhiều màu với trang phục tông kem" />
+          <span>Xem túi tote</span>
+        </Link>
+        <Link className="campaign-tile" href={bird ? `/san-pham/${bird.slug}` : "/bo-suu-tap"}>
+          <Img src={bird?.images[0] || "/editorial/limloop-tote.webp"} alt="Túi tote True Colors" />
+          <div><h2>Túi tote tái chế</h2><p>Mang theo mỗi ngày.</p></div>
+        </Link>
+        <Link className="campaign-tile campaign-texture" href="/cau-chuyen">
+          <Img src="/editorial/nylon-detail.webp" alt="Ảnh cận bề mặt nylon ép" />
+          <div><h2>Chất liệu tái sinh</h2><p>Từ nylon đã qua sử dụng.</p></div>
+        </Link>
       </section>
       <section className="container section featured-edit" data-reveal>
         <div className="section-heading">
@@ -219,7 +191,7 @@ export function Home() {
         <div className="products-grid">
           {products
             .filter((p) => p.imageStatus === "verified-source")
-            .slice(0, 4)
+            .slice(0, 3)
             .map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -228,31 +200,21 @@ export function Home() {
       <section className="container personal-edit" data-reveal>
         <div className="personal-material">
           <Img
-            src="/editorial/nylon-detail.webp"
-            alt="Bề mặt nylon ép tái chế của túi Limloop"
+            src="/editorial/custom-tote-nylon-ep-earth.webp"
+            alt="Túi tote tùy chỉnh tông đất"
           />
         </div>
         <div className="personal-copy">
-          <span className="eyebrow">Dấu ấn riêng</span>
-          <h2>
-            Bạn chọn.
-            <br />
-            Túi kể.
-          </h2>
+          <h2>Dấu ấn riêng</h2>
           <p>Chọn kiểu túi, vật liệu và tông màu.</p>
           <Link className="button" href="/dau-an-rieng">
             Tạo dấu ấn của bạn
           </Link>
         </div>
       </section>
-      <section className="container discovery" data-reveal>
+      <section className="container discovery discovery-retail" data-reveal>
         <div>
-          <span className="eyebrow">A LITTLE MORE YOU</span>
-          <h2>
-            Chiếc túi nào
-            <br />
-            hợp nhịp sống của bạn?
-          </h2>
+          <h2>Chọn túi theo nhu cầu</h2>
           <p>
             Đi học, đi làm hay một buổi dạo phố? Bắt đầu từ điều bạn cần mang
             theo.
@@ -260,26 +222,17 @@ export function Home() {
         </div>
         <Recommender />
       </section>
-      <section className="container story-teaser section" data-reveal>
-        <div className="story-graphic">
-          <span>RE</span>
-          <Recycle size={100} />
-          <span>IMAGINE</span>
-        </div>
+      <section className="container craft-layout home-craft section" data-reveal>
+        <Img src="/editorial/craft-process.webp" alt="Thao tác cắt nylon đã qua sử dụng" />
         <div>
-          <span className="eyebrow">BEHIND EVERY BAG</span>
-          <h2>
-            Không chỉ đổi hình dáng.
-            <br />
-            Còn mở ra cơ hội.
-          </h2>
+          <h2>Một vòng đời mới cho vật liệu</h2>
           <p>
             Nylon được cắt, se sợi và dệt. Những mảnh vật liệu được ghép lại để
             tiếp tục hành trình. Cùng bàn tay của người khiếm thính, từng thiết
             kế mang theo sự kiên nhẫn và một góc nhìn mới.
           </p>
           <Link className="button secondary" href="/cau-chuyen">
-            Gặp câu chuyện Limloop
+            Câu chuyện Limloop
           </Link>
         </div>
       </section>
@@ -403,7 +356,7 @@ export function Collection() {
           : 0,
     );
   return (
-    <div className="container section">
+    <div className="container section collection-page retail-page">
       <div className="page-heading">
         <h1>Bộ sưu tập</h1>
         <p>Túi và phụ kiện từ vật liệu tái chế.</p>
@@ -447,9 +400,6 @@ export function Collection() {
       </div>
       <div className="catalog-layout catalog-editorial">
         <aside className="filters">
-          <h3>
-            <SlidersHorizontal size={18} /> Lọc sản phẩm
-          </h3>
           <label>
             Vật liệu
             <select value={mat} onChange={(e) => setMat(e.target.value)}>
@@ -483,12 +433,6 @@ export function Collection() {
           >
             Xóa bộ lọc
           </button>
-          <div className="filter-note">
-            <Leaf size={24} />
-            <p>
-              Chọn chiếc túi vì điều bạn cần. Giữ chiếc túi vì điều bạn yêu.
-            </p>
-          </div>
         </aside>
         <div>
           <div className="results-bar">
@@ -542,12 +486,12 @@ export function Detail({ slug }: { slug: string }) {
   const variants = live?.variants || [];
   const v = variants.find((v) => v.id === selected) || variants[0];
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <div className="breadcrumbs">
         <Link href="/bo-suu-tap">Bộ sưu tập</Link> / {p.name}
       </div>
       <div className="detail-grid detail-editorial">
-        <div>
+        <div className="detail-gallery">
           <div className="detail-image">
             <Img
               key={image || v?.image || p.images[0]}
@@ -562,6 +506,7 @@ export function Detail({ slug }: { slug: string }) {
                   key={src}
                   onClick={() => setImage(src)}
                   aria-label="Xem ảnh sản phẩm"
+                  aria-pressed={src === (image || v?.image || p.images[0])}
                 >
                   <Img src={src} alt={p.name} />
                 </button>
@@ -689,9 +634,8 @@ export function Comparison() {
   const { compare, setCompare, stock } = useStore();
   const selected = products.filter((p) => compare.includes(p.id));
   return (
-    <div className="container section">
+    <div className="container section retail-page">
       <div className="page-heading">
-        <span className="eyebrow">SIDE BY SIDE</span>
         <h1>Đặt cạnh nhau, chọn dễ hơn</h1>
         <p>So sánh những điều quan trọng với nhu cầu của bạn.</p>
       </div>
