@@ -17,5 +17,5 @@ scripts/prepare-placeholders.mjs chỉ dựng khung ảnh có nhãn. Không ch�
 ## Ảnh dùng trong bản giao diện mới
 
 - Ảnh chủ đạo và ảnh cận vật liệu lấy từ [danh mục túi nylon ép của Limloop](https://limloop.com/tui-nylon-ep/).
-- Đường dẫn ảnh gốc và trang sản phẩm được lưu tại src/data/image-sources.json. Các mẫu còn thiếu ảnh giữ ảnh chờ cập nhật.
+- Đường dẫn ảnh gốc và trang sản phẩm được lưu tại src/data/image-sources.json. Các mẫu chưa có ảnh thật đã xác minh sử dụng ảnh studio minh họa được tạo bằng ImageGen. Các ảnh này được đánh dấu `illustration` trong danh mục và hiển thị nhãn “Ảnh minh họa” trên trang. Thay chúng bằng ảnh đúng phiên bản khi có ảnh gốc.
 - Hai phối cảnh Dấu ấn riêng được tạo bằng ImageGen dựa trên chất liệu và phong cách ảnh chủ đạo. Đây là ảnh tham khảo kiểu dáng, không mô tả chính xác màu hoặc họa tiết của cấu hình đặt làm.

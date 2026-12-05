@@ -46,11 +46,19 @@ async function initialize(): Promise<Executor> {
       "INSERT INTO variants(id,product_id,label,image,stock) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
       [p.id + "-01", p.id, "Mẫu 01", p.images[0], 5],
     );
-    if (p.imageStatus === "verified-source") {
+    if (
+      p.imageStatus === "verified-source" ||
+      p.imageStatus === "illustration"
+    ) {
       const placeholder = "/products/" + p.id + "-placeholder.svg";
       await db.query(
-        "UPDATE products SET details=jsonb_set(jsonb_set(details,'{images}',$1::jsonb),'{imageStatus}',to_jsonb('verified-source'::text)::jsonb) WHERE id=$2 AND details->'images'=$3::jsonb",
-        [JSON.stringify(p.images), p.id, JSON.stringify([placeholder])],
+        "UPDATE products SET details=jsonb_set(jsonb_set(details,'{images}',$1::jsonb),'{imageStatus}',to_jsonb($4::text)) WHERE id=$2 AND details->'images'=$3::jsonb",
+        [
+          JSON.stringify(p.images),
+          p.id,
+          JSON.stringify([placeholder]),
+          p.imageStatus,
+        ],
       );
       await db.query("UPDATE variants SET image=$1 WHERE id=$2 AND image=$3", [
         p.images[0],

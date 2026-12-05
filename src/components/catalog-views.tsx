@@ -68,7 +68,11 @@ export function ProductCard({ product: p }: { product: Product }) {
     <article className="product-card">
       <Link href={"/san-pham/" + p.slug} className="product-picture">
         <Img src={live?.variants[0]?.image || p.images[0]} alt={p.name} />
-        <span className="material-label">{materials[p.material]}</span>
+        <span className="material-label">
+          {p.imageStatus === "illustration"
+            ? "Ảnh minh họa"
+            : materials[p.material]}
+        </span>
         {p.images[1] && (
           <Img className="product-alternate" src={p.images[1]} alt="" />
         )}
@@ -523,6 +527,14 @@ export function Detail({ slug }: { slug: string }) {
           <h1>{live?.name || p.name}</h1>
           <div className="price">{money(live?.price ?? p.price)}</div>
           <p>{p.description}</p>
+          {p.imageStatus === "illustration" && (
+            <p>
+              <small>
+                Ảnh minh họa kiểu dáng và chất liệu. Màu sắc và họa tiết thực tế
+                có thể khác.
+              </small>
+            </p>
+          )}
           <div className="detail-specs">
             <div>
               <span>Kích thước</span>
@@ -533,7 +545,11 @@ export function Detail({ slug }: { slug: string }) {
               <strong>{materials[p.material]}</strong>
             </div>
           </div>
-          <h4>Chọn mẫu sẽ nhận</h4>
+          <h4>
+            {p.imageStatus === "illustration"
+              ? "Chọn phiên bản"
+              : "Chọn mẫu sẽ nhận"}
+          </h4>
           <div className="variant-options">
             {variants.map((item) => (
               <button
