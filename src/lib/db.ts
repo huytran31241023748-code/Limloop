@@ -2,6 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 import { products } from "./catalog";
 import path from "node:path";
+import { mkdir } from "node:fs/promises";
 import { hash } from "bcryptjs";
 import { randomUUID } from "node:crypto";
 export type Executor = {
@@ -14,12 +15,13 @@ const globalDB = globalThis as unknown as {
 async function initialize(): Promise<Executor> {
   if (process.env.VERCEL && !process.env.DATABASE_URL)
     throw Error("DATABASE_URL is required on Vercel.");
+  const localPath =
+    process.env.LOCAL_DB_PATH || path.join(process.cwd(), ".data", "postgres");
+  if (!process.env.DATABASE_URL && localPath !== "memory://")
+    await mkdir(localPath, { recursive: true });
   const db: Executor = process.env.DATABASE_URL
     ? new Pool({ connectionString: process.env.DATABASE_URL, max: 5 })
-    : new PGlite(
-        process.env.LOCAL_DB_PATH ||
-          path.join(process.cwd(), ".data", "postgres"),
-      );
+    : new PGlite(localPath);
   for (const statement of schema
     .split(";")
     .map((s) => s.trim())
@@ -44,6 +46,26 @@ async function initialize(): Promise<Executor> {
       "INSERT INTO variants(id,product_id,label,image,stock) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
       [p.id + "-01", p.id, "Mẫu 01", p.images[0], 5],
     );
+    if (
+      p.imageStatus === "verified-source" ||
+      p.imageStatus === "illustration"
+    ) {
+      const placeholder = "/products/" + p.id + "-placeholder.svg";
+      await db.query(
+        "UPDATE products SET details=jsonb_set(jsonb_set(details,'{images}',$1::jsonb),'{imageStatus}',to_jsonb($4::text)) WHERE id=$2 AND details->'images'=$3::jsonb",
+        [
+          JSON.stringify(p.images),
+          p.id,
+          JSON.stringify([placeholder]),
+          p.imageStatus,
+        ],
+      );
+      await db.query("UPDATE variants SET image=$1 WHERE id=$2 AND image=$3", [
+        p.images[0],
+        p.id + "-01",
+        placeholder,
+      ]);
+    }
   }
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_INITIAL_PASSWORD) {
     if (process.env.ADMIN_INITIAL_PASSWORD.length < 12)

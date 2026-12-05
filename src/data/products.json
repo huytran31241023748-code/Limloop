@@ -8,11 +8,16 @@
     "price": 219000,
     "size": "38 × 30 × 10 cm",
     "description": "Những mảng màu tự do trên nền nylon ép, kết hợp quai vải. Dáng tote cho những ngày cần mang theo nhiều vật dụng.",
-    "images": ["/products/tote-true-colors-bird-placeholder.svg"],
+    "images": [
+      "/products/tote-true-colors-bird-photo-1.webp"
+    ],
     "source": "https://limloop.com/shop/tote-true-colors-bird/",
     "featured": true,
-    "uses": ["work", "school"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "work",
+      "school"
+    ],
+    "imageStatus": "verified-source"
   },
   {
     "id": "tote-true-colors-blue",
@@ -23,11 +28,16 @@
     "price": 219000,
     "size": "38 × 30 × 10 cm",
     "description": "Sắc xanh được tái hiện qua từng lớp nylon ép. Họa tiết của mỗi chiếc có sự khác biệt.",
-    "images": ["/products/tote-true-colors-blue-placeholder.svg"],
+    "images": [
+      "/products/tote-true-colors-blue-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/tote-true-colors-blue/",
     "featured": true,
-    "uses": ["work", "school"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "work",
+      "school"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "tote-true-colors-circle",
@@ -38,11 +48,16 @@
     "price": 219000,
     "size": "38 × 30 × 10 cm",
     "description": "Tote nhẹ với những mảng màu hình học, dành cho nhịp sinh hoạt hằng ngày.",
-    "images": ["/products/tote-true-colors-circle-placeholder.svg"],
+    "images": [
+      "/products/tote-true-colors-circle-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/tote-true-colors-circle/",
     "featured": true,
-    "uses": ["work", "school"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "work",
+      "school"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "neverfull",
@@ -53,11 +68,17 @@
     "price": 590000,
     "size": "35 × 30 × 11 cm",
     "description": "Nylon được cắt, se sợi và dệt thành bề mặt mới. Thiết kế nhiều ngăn kết hợp vải jean.",
-    "images": ["/products/neverfull-placeholder.svg"],
+    "images": [
+      "/products/neverfull-photo-1.webp",
+      "/products/neverfull-photo-2.webp"
+    ],
     "source": "https://limloop.com/shop/neverfull/",
     "featured": true,
-    "uses": ["work", "school"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "work",
+      "school"
+    ],
+    "imageStatus": "verified-source"
   },
   {
     "id": "banana-bag",
@@ -68,11 +89,16 @@
     "price": 380000,
     "size": "34,5 × 9 × 12 cm",
     "description": "Dáng cong gọn gàng, họa tiết lấy cảm hứng từ đại dương. Một người bạn đồng hành khi dạo phố.",
-    "images": ["/products/banana-bag-placeholder.svg"],
+    "images": [
+      "/products/banana-bag-photo-1.webp"
+    ],
     "source": "https://limloop.com/shop/banana-bag/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "verified-source"
   },
   {
     "id": "tui-deo-cheo",
@@ -83,11 +109,16 @@
     "price": 199000,
     "size": "24 × 17 × 7 cm",
     "description": "Túi đeo chéo có thể tháo dây để sử dụng như túi phụ kiện. Bề mặt tái chế mang dấu ấn riêng.",
-    "images": ["/products/tui-deo-cheo-placeholder.svg"],
+    "images": [
+      "/products/tui-deo-cheo-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/tui-deo-cheo/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "tui-mini",
@@ -98,11 +129,16 @@
     "price": 350000,
     "size": "Chưa xác nhận",
     "description": "Phom mini được dệt từ sợi nylon tái chế. Dành cho những vật dụng cá nhân gọn nhẹ.",
-    "images": ["/products/tui-mini-placeholder.svg"],
-    "source": "https://limloop.com/shop/tui-mini/",
+    "images": [
+      "/products/tui-mini-photo-1.webp"
+    ],
+    "source": "https://limloop.com/shop/tui-mini-det-tai-che/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "verified-source"
   },
   {
     "id": "laptop-carry-package",
@@ -113,11 +149,16 @@
     "price": 439000,
     "size": "36 × 28 cm",
     "description": "Túi laptop có lớp mút lót và quai xách. Cần đối chiếu kích thước thiết bị thực tế trước khi chọn.",
-    "images": ["/products/laptop-carry-package-placeholder.svg"],
+    "images": [
+      "/products/laptop-carry-package-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/laptop-carry-package/",
     "featured": false,
-    "uses": ["work", "laptop"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "work",
+      "laptop"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "wave-pouch",
@@ -128,11 +169,16 @@
     "price": 100000,
     "size": "21 × 12 × 3,5 cm",
     "description": "Tận dụng phần vật liệu nylon để tạo chiếc ví đựng phụ kiện gọn gàng.",
-    "images": ["/products/wave-pouch-placeholder.svg"],
+    "images": [
+      "/products/wave-pouch-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/wave-pouch/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "vi-true-colors",
@@ -143,11 +189,16 @@
     "price": 99000,
     "size": "Chưa xác nhận",
     "description": "Ví nhỏ với họa tiết nylon ép, dùng để sắp xếp những món đồ thường mang theo.",
-    "images": ["/products/vi-true-colors-placeholder.svg"],
+    "images": [
+      "/products/vi-true-colors-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/vi-true-colors/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "vi-tien-wallet",
@@ -158,11 +209,16 @@
     "price": 195000,
     "size": "Chưa xác nhận",
     "description": "Kết cấu nylon dệt được ứng dụng vào chiếc ví dùng hằng ngày.",
-    "images": ["/products/vi-tien-wallet-placeholder.svg"],
+    "images": [
+      "/products/vi-tien-wallet-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/vi-tien-wallet/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "illustration"
   },
   {
     "id": "vi-ca-nhan-pouch",
@@ -173,10 +229,15 @@
     "price": 240000,
     "size": "Chưa xác nhận",
     "description": "Ví phụ kiện với bề mặt nylon dệt và khóa kéo, giúp gom gọn vật dụng cá nhân.",
-    "images": ["/products/vi-ca-nhan-pouch-placeholder.svg"],
+    "images": [
+      "/products/vi-ca-nhan-pouch-illustration.webp"
+    ],
     "source": "https://limloop.com/shop/vi-ca-nhan-pouch/",
     "featured": false,
-    "uses": ["daily", "gift"],
-    "imageStatus": "pending-official-source"
+    "uses": [
+      "daily",
+      "gift"
+    ],
+    "imageStatus": "illustration"
   }
 ]

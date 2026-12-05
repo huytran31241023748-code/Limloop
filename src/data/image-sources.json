@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "file": "/products/tote-true-colors-bird-photo-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/08/tote-truecolor-bird-1-1.jpg",
+    "source": "https://limloop.com/shop/tote-true-colors-bird/",
+    "product": "tote-true-colors-bird"
+  },
+  {
+    "file": "/products/neverfull-photo-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/07/neverfull-hong.jpg",
+    "source": "https://limloop.com/shop/neverfull/",
+    "product": "neverfull"
+  },
+  {
+    "file": "/products/neverfull-photo-2.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/07/neverfull-xanh.jpg",
+    "source": "https://limloop.com/shop/neverfull/",
+    "product": "neverfull"
+  },
+  {
+    "file": "/products/tui-mini-photo-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2026/12/limloop-nothing-is-wasted-mini-bia.jpg",
+    "source": "https://limloop.com/shop/tui-mini-det-tai-che/",
+    "product": "tui-mini"
+  },
+  {
+    "product": "banana-bag",
+    "file": "/products/banana-bag-photo-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/06/banana-bag2-300x300.jpg",
+    "source": "https://limloop.com/shop/banana-bag/"
+  }
+]

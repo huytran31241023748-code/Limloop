@@ -6,7 +6,12 @@ const password = randomBytes(24).toString("hex");
 const env = {
   ...process.env,
   DATABASE_URL: "",
-  LOCAL_DB_PATH: path.resolve(".data", "verify-" + Date.now()),
+  LOCAL_DB_PATH: path.resolve(
+    ".data",
+    "verify-" + Date.now(),
+    "fresh-install",
+    "postgres",
+  ),
   APP_ORIGIN: base,
   DEMO_PAYMENTS: "true",
   ADMIN_EMAIL: "verification-admin@example.test",

@@ -68,8 +68,17 @@ export function ProductCard({ product: p }: { product: Product }) {
     <article className="product-card">
       <Link href={"/san-pham/" + p.slug} className="product-picture">
         <Img src={live?.variants[0]?.image || p.images[0]} alt={p.name} />
-        <span className="material-label">{materials[p.material]}</span>
-        <span className="view-product">Khám phá sản phẩm</span>
+        <span className="material-label">
+          {p.imageStatus === "illustration"
+            ? "Ảnh minh họa"
+            : materials[p.material]}
+        </span>
+        {p.images[1] && (
+          <Img className="product-alternate" src={p.images[1]} alt="" />
+        )}
+        <span className="view-product">
+          Xem chi tiết <span aria-hidden="true">↗</span>
+        </span>
       </Link>
       <div className="product-info">
         <p>{categories[p.category]}</p>
@@ -106,51 +115,40 @@ export function Home() {
   const products = useStore().catalog;
   return (
     <>
-      <section className="hero container">
+      <section className="hero container fashion-hero">
         <div className="hero-copy">
-          <span className="eyebrow">
-            RECYCLED MATERIALS. NEW POSSIBILITIES.
-          </span>
+          <span className="eyebrow">Tái chế vật liệu. Tạo dấu ấn mới.</span>
           <h1>
-            Một vòng đời mới.
+            Mang
             <br />
-            <em>Một dấu ấn riêng.</em>
+            <em>chất</em>
+            <br />
+            riêng.
           </h1>
           <p>
-            Từ vật liệu từng bị bỏ lại đến chiếc túi bạn muốn mang theo mỗi
-            ngày. Khám phá thiết kế tái chế, chọn người bạn đồng hành của riêng
-            bạn.
+            Một chiếc túi cho ngày thường.
+            <br />
+            Một câu chuyện đáng mang theo.
           </p>
-          <div className="button-row">
-            <Link className="button" href="/bo-suu-tap">
-              Khám phá bộ sưu tập
-            </Link>
-            <Link className="text-link" href="/cau-chuyen">
-              Câu chuyện phía sau
-            </Link>
-          </div>
-          <div className="hero-foot">
-            <Recycle size={19} />
-            <span>Tái chế từ vật liệu đã qua sử dụng</span>
-          </div>
+          <Link className="button" href="/bo-suu-tap">
+            Khám phá bộ sưu tập <span aria-hidden="true">↗</span>
+          </Link>
         </div>
         <div className="hero-art">
           <div className="hero-photo">
-            <Img
-              src={products[0]?.images[0]}
-              alt="Bộ sưu tập túi tái chế Limloop"
+            <img
+              src="/editorial/limloop-tote.webp"
+              alt="Túi Limloop nhiều màu từ nylon ép tái chế"
+              fetchPriority="high"
             />
           </div>
-          <div className="hero-stamp">
-            MADE WITH CARE
+          <span className="hero-stamp">
+            Túi từ
             <br />
-            <strong>
-              Not ordinary.
-              <br />
-              Just like you.
-            </strong>
-          </div>
-          <span className="hero-caption">TRUE COLORS / EVERYDAY COMPANION</span>
+            vật liệu
+            <br />
+            tái chế
+          </span>
         </div>
       </section>
       <section className="values-strip">
@@ -168,23 +166,45 @@ export function Home() {
           ))}
         </div>
       </section>
-      <section className="container section">
+      <section className="container section featured-edit" data-reveal>
         <div className="section-heading">
           <div>
-            <span className="eyebrow">THE EVERYDAY EDIT</span>
-            <h2>Đồng hành trong từng nhịp sống</h2>
+            <h2>Thiết kế cho mỗi ngày</h2>
           </div>
           <Link className="text-link" href="/bo-suu-tap">
             Xem tất cả sản phẩm
           </Link>
         </div>
         <div className="products-grid">
-          {products.slice(0, 4).map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
+          {products
+            .filter((p) => p.imageStatus === "verified-source")
+            .slice(0, 4)
+            .map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
         </div>
       </section>
-      <section className="container discovery">
+      <section className="container personal-edit" data-reveal>
+        <div className="personal-material">
+          <Img
+            src="/editorial/nylon-detail.webp"
+            alt="Bề mặt nylon ép tái chế của túi Limloop"
+          />
+        </div>
+        <div className="personal-copy">
+          <span className="eyebrow">Dấu ấn riêng</span>
+          <h2>
+            Bạn chọn.
+            <br />
+            Túi kể.
+          </h2>
+          <p>Chọn kiểu túi, vật liệu và tông màu.</p>
+          <Link className="button" href="/dau-an-rieng">
+            Tạo dấu ấn của bạn <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </section>
+      <section className="container discovery" data-reveal>
         <div>
           <span className="eyebrow">A LITTLE MORE YOU</span>
           <h2>
@@ -199,7 +219,7 @@ export function Home() {
         </div>
         <Recommender />
       </section>
-      <section className="container story-teaser section">
+      <section className="container story-teaser section" data-reveal>
         <div className="story-graphic">
           <span>RE</span>
           <Recycle size={100} />
@@ -507,6 +527,14 @@ export function Detail({ slug }: { slug: string }) {
           <h1>{live?.name || p.name}</h1>
           <div className="price">{money(live?.price ?? p.price)}</div>
           <p>{p.description}</p>
+          {p.imageStatus === "illustration" && (
+            <p>
+              <small>
+                Ảnh minh họa kiểu dáng và chất liệu. Màu sắc và họa tiết thực tế
+                có thể khác.
+              </small>
+            </p>
+          )}
           <div className="detail-specs">
             <div>
               <span>Kích thước</span>
@@ -517,7 +545,11 @@ export function Detail({ slug }: { slug: string }) {
               <strong>{materials[p.material]}</strong>
             </div>
           </div>
-          <h4>Chọn mẫu sẽ nhận</h4>
+          <h4>
+            {p.imageStatus === "illustration"
+              ? "Chọn phiên bản"
+              : "Chọn mẫu sẽ nhận"}
+          </h4>
           <div className="variant-options">
             {variants.map((item) => (
               <button
