@@ -62,8 +62,12 @@ import {
 export function Story() {
   return (
     <>
-      <section className="container story-hero section">
-        <span className="eyebrow">THE STORY OF A NEW BEGINNING</span>
+      <section className="container story-hero section story-editorial">
+        <Img
+          className="story-material"
+          src="/editorial/material-story.webp"
+          alt="Hoạt động tái chế nylon của Limloop và TokyoLife"
+        />
         <h1>
           Điều bị bỏ lại,
           <br />
@@ -85,7 +89,7 @@ export function Story() {
           </h2>
         </div>
       </div>
-      <section className="container section story-columns">
+      <section className="container section story-columns" data-reveal>
         <article>
           <span className="eyebrow">MATERIAL</span>
           <h2>Từ nylon đến chất liệu</h2>
@@ -145,12 +149,12 @@ export function Contact() {
     <div className="container section">
       <div className="page-heading">
         <span className="eyebrow">WE'RE HERE FOR YOU</span>
-        <h1>Cùng trò chuyện nhé</h1>
+        <h1>Bạn cần hỗ trợ gì?</h1>
         <p>
           Về một chiếc túi bạn đang cân nhắc, hay một đơn hàng cần được hỗ trợ.
         </p>
       </div>
-      <div className="contact-grid">
+      <div className="contact-grid editorial-contact">
         <div>
           <h2>Mỗi câu hỏi đều đáng được lắng nghe.</h2>
           <p>
@@ -245,9 +249,8 @@ export function Policies() {
         <summary>Đặt hàng và thanh toán</summary>
         <p>
           Chọn mẫu, thêm vào giỏ và nhập địa chỉ. Hệ thống kiểm tra hàng khả
-          dụng trước khi lưu đơn. QR dùng để minh họa luồng thanh toán; không
-          chuyển tiền thật. Đơn chờ thanh toán được giữ hàng 30 phút, sau đó tự
-          hết hạn khi hệ thống kiểm tra.
+          dụng trước khi lưu đơn. Thanh toán khi nhận hàng. Đơn chờ thanh toán
+          được giữ hàng 30 phút, sau đó tự hết hạn khi hệ thống kiểm tra.
         </p>
       </details>
       <details>

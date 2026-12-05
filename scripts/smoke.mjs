@@ -183,7 +183,10 @@ if (process.env.TEST_ADMIN_EMAIL && process.env.TEST_ADMIN_PASSWORD) {
     (await a("custom/" + request.id, { action: "accept" })).data.orderId,
     accepted.data.orderId,
   );
-  await a("orders/" + accepted.data.orderId, { action: "demo-pay" });
+  const customOrder = (await a("orders/" + accepted.data.orderId)).data;
+  assert.equal(customOrder.payment, "cod_due");
+  assert.equal(customOrder.status, "confirmed");
+  assert.match(customOrder.items[0].image, /^\/editorial\/custom-.+\.webp$/);
   assert.equal(
     (
       await admin("admin/order", {

@@ -42,6 +42,7 @@ import {
   care,
   customModels,
   customPrice,
+  customPreviewImage,
   type Product,
 } from "@/lib/catalog";
 import {
@@ -73,6 +74,7 @@ export function Custom() {
     earth: "Sắc đất",
     mono: "Đen & trắng",
   };
+  const preview = customPreviewImage(model, material, color);
   const submit = async () => {
     setBusy(true);
     try {
@@ -86,14 +88,10 @@ export function Custom() {
     }
   };
   return (
-    <div className="container section">
+    <div className="container section custom-page">
       <div className="page-heading">
-        <span className="eyebrow">MAKE IT PERSONAL</span>
         <h1>Dấu ấn riêng</h1>
-        <p>
-          Một thiết kế dành cho nhịp sống của bạn, bắt đầu từ những lựa chọn
-          nhỏ.
-        </p>
+        <p>Chọn kiểu túi, vật liệu và bảng màu cho món đồ của bạn.</p>
       </div>
       {request ? (
         <div className="empty panel">
@@ -111,26 +109,30 @@ export function Custom() {
         <div className="custom-grid">
           <div className="custom-preview">
             <Img
-              key={m.id}
+              key={preview}
               className="custom-model-photo"
-              src={m.preview}
-              alt={"Phối cảnh minh họa " + m.name}
+              src={preview}
+              alt={
+                m.name +
+                ", " +
+                materials[material] +
+                ", " +
+                colors[color as keyof typeof colors]
+              }
             />
             <div>
-              <span className="eyebrow">YOUR OWN COMBINATION</span>
               <h2>{m.name}</h2>
-              <p>
-                Phối cảnh minh họa kiểu dáng. Màu và họa tiết thực tế được xác
-                nhận khi báo giá.
-              </p>
+              <p>Ảnh xem trước. Họa tiết thay đổi theo từng mẻ vật liệu.</p>
             </div>
           </div>
           <div className="custom-config">
-            <div className="step-label">01 / CHỌN THIẾT KẾ</div>
+            <h2>Phối túi của bạn</h2>
+            <div className="step-label">Kiểu túi</div>
             <div className="option-grid">
               {customModels.map((item) => (
                 <button
                   className={model === item.id ? "option chosen" : "option"}
+                  aria-pressed={model === item.id}
                   key={item.id}
                   onClick={() => {
                     setModel(item.id);
@@ -141,23 +143,20 @@ export function Custom() {
                 </button>
               ))}
             </div>
-            <div className="step-label">02 / CHỌN VẬT LIỆU</div>
+            <div className="step-label">Vật liệu</div>
             <div className="option-grid">
               {m.materials.map((value) => (
                 <button
                   className={material === value ? "option chosen" : "option"}
                   key={value}
+                  aria-pressed={material === value}
                   onClick={() => setMaterial(value)}
                 >
                   {materials[value]}
                 </button>
               ))}
             </div>
-            <p className="hint">
-              Các tổ hợp này là phạm vi thiết kế đề xuất; từng yêu cầu cần được
-              xác nhận khả năng đáp ứng.
-            </p>
-            <div className="step-label">03 / CHỌN TÔNG MÀU</div>
+            <div className="step-label">Tông màu</div>
             <div className="swatches">
               {Object.entries(colors).map(([value, label]) => (
                 <button
@@ -171,10 +170,6 @@ export function Custom() {
                 </button>
               ))}
             </div>
-            <p className="hint">
-              Màu và họa tiết phụ thuộc nguồn vật liệu. Không cam kết trùng hoàn
-              toàn với ảnh tham khảo.
-            </p>
             <label>
               Mong muốn thêm của bạn
               <textarea
@@ -184,17 +179,20 @@ export function Custom() {
                 placeholder="Bạn muốn chiếc túi đồng hành trong những dịp nào?"
               />
             </label>
+            <p className="custom-summary" aria-live="polite">
+              {m.name} · {materials[material]} ·{" "}
+              {colors[color as keyof typeof colors]}
+            </p>
             <div className="custom-total">
-              <span>Giá dự kiến theo cấu hình</span>
+              <span>Giá cấu hình</span>
               <strong>{money(customPrice(model, material))}</strong>
               <small>
-                Chưa thu tiền. Giá cuối cùng và thời gian hoàn thiện cần được
-                xác nhận.
+                Bạn xác nhận báo giá và thời gian hoàn thiện trước khi đặt hàng.
               </small>
             </div>
             {user ? (
               <button className="full" disabled={busy} onClick={submit}>
-                {busy ? "Đang gửi…" : "Gửi yêu cầu thiết kế"}
+                {busy ? "Đang gửi…" : "Gửi yêu cầu đặt làm"}
               </button>
             ) : (
               <Link className="button full" href="/tai-khoan">
@@ -204,6 +202,11 @@ export function Custom() {
           </div>
         </div>
       )}
+      <ol className="custom-process">
+        <li>Chọn cấu hình</li>
+        <li>Duyệt báo giá</li>
+        <li>Theo dõi đơn hàng</li>
+      </ol>
     </div>
   );
 }

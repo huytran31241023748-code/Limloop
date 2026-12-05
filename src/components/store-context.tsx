@@ -107,8 +107,8 @@ export const status: Record<string, string> = {
   open: "Đã tiếp nhận",
   resolved: "Đã xử lý",
   unpaid: "Chưa thanh toán",
-  demo_paid: "Đã thanh toán minh họa",
-  demo_refunded: "Đã hoàn thanh toán minh họa",
+  demo_paid: "Đơn cũ đã xác nhận",
+  demo_refunded: "Đơn cũ đã hủy",
   cod_due: "Thu tiền khi nhận hàng",
   cod_paid: "Đã ghi nhận thu tiền COD",
 };

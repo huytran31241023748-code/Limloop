@@ -8,6 +8,7 @@ export type Product = {
   price: number;
   images: string[];
   imageStatus?: string;
+  previousImages?: string[];
   source: string;
   description: string;
   size: string;
@@ -52,6 +53,21 @@ export const customModels = [
     base: 180000,
   },
 ];
+export function customPreviewImage(
+  model: string,
+  material: string,
+  color: string,
+) {
+  const design = customModels.find((item) => item.id === model);
+  if (
+    !design ||
+    !design.materials.includes(material) ||
+    !["ocean", "earth", "mono"].includes(color)
+  ) {
+    return design?.preview || customModels[0].preview;
+  }
+  return "/editorial/custom-" + model + "-" + material + "-" + color + ".webp";
+}
 export function customPrice(model: string, material: string) {
   const m = customModels.find((x) => x.id === model);
   if (!m || !m.materials.includes(material))
