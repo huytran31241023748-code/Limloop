@@ -6,7 +6,7 @@ Next.js + TypeScript + PostgreSQL, giao diện tiếng Việt, chuẩn bị cho 
 
 Yêu cầu Node.js 22 hoặc 24 LTS. Chạy `npm ci`, sao chép `.env.example` thành `.env.local`, sau đó `npm run dev`. Mở http://localhost:3000.
 
-Giữ DATABASE_URL trống để dùng PostgreSQL nhúng trong `.data/postgres`. Chỉ chạy một server trên cùng thư mục DB nhúng; dữ liệu không mất khi khởi động lại. Không đưa `.data` hoặc `.env.local` lên Git. Trang thanh toán dùng COD. DEMO_PAYMENTS chỉ dành cho kiểm thử API và mặc định tắt.
+Giữ DATABASE_URL trống để dùng PostgreSQL nhúng trong `.data/postgres`. Chỉ chạy một server trên cùng thư mục DB nhúng; dữ liệu không mất khi khởi động lại. Không đưa `.data` hoặc `.env.local` lên Git. Trang thanh toán có COD và QR Code. DEMO_PAYMENTS chỉ điều khiển API kiểm thử thẻ và mặc định tắt.
 
 ## Quản trị
 
@@ -26,9 +26,9 @@ Nhập email tài khoản cần cấp quyền. Công cụ sử dụng quyền DB
 - 12 mẫu ban đầu, bộ lọc/tìm kiếm/sắp xếp, gợi ý theo nhu cầu và ngân sách, so sánh tối đa ba mẫu.
 - Tài khoản, địa chỉ, lịch sử và chi tiết đơn; kiểm tra quyền sở hữu phía máy chủ.
 - Giỏ hàng lưu trên trình duyệt; giá, tồn và tổng tiền được xác nhận lại ở server; snapshot sản phẩm được lưu theo đơn.
-- QR chứa dữ liệu DEMO-NO-TRANSFER, không chứa tài khoản ngân hàng. Thẻ sử dụng mô phỏng, không thu hoặc lưu số thẻ thật. Mock thành công chỉ hoạt động khi DEMO_PAYMENTS=true.
+- QR chứa URL HTTPS của trang đơn hàng trên hosting. Người mua xác nhận trên website để hoàn tất luồng đồ án. Không tích hợp chuyển tiền. Thẻ chỉ dành cho kiểm thử API khi DEMO_PAYMENTS=true và không nhận số thẻ thật.
 - COD chuyển sang đã xác nhận, chờ thu tiền; ghi nhận thu COD khi quản trị xác nhận giao hoàn tất. Chưa có tích hợp vận chuyển thật.
-- Đơn chờ QR/thẻ giữ hàng 30 phút; hết hạn được xử lý khi đọc danh mục/đơn hoặc tạo đơn, không phải tác vụ nền mỗi phút. Hủy/hết hạn trả tồn một lần. COD không bị áp hạn thanh toán trực tuyến.
+- Đơn QR giữ hàng 10 phút, còn đơn thẻ kiểm thử giữ hàng 30 phút. Trạng thái hết hạn được xử lý khi đọc danh mục hoặc đơn, khi tạo đơn hoặc khi xác nhận mã QR. Hủy hoặc hết hạn trả hàng về kho một lần. COD không áp hạn thanh toán trực tuyến.
 - Hai mẫu đặt làm, vật liệu tương thích, tông màu, lưu yêu cầu; quản trị báo giá/thời hạn, khách đồng ý tạo đơn. Cần địa chỉ đã lưu trước khi duyệt báo giá. Cấu hình là đề xuất của dự án, chưa phải dịch vụ được thương hiệu xác nhận.
 - Hỗ trợ/đổi trả, phản hồi trong tài khoản; lưu đánh giá theo đơn hoàn tất. Đánh giá chưa xuất bản công khai.
 - Quản trị thêm sản phẩm/biến thể, sửa giá/ảnh/tồn, ẩn sản phẩm, xử lý đơn đúng thứ tự, báo giá và hỗ trợ. Ẩn thay vì xóa để giữ lịch sử đơn.
