@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   useState,
   useEffect,
+  useRef,
   createContext,
   useContext,
   type ReactNode,
@@ -70,15 +71,13 @@ export function ProductCard({ product: p }: { product: Product }) {
         <Img src={live?.variants[0]?.image || p.images[0]} alt={p.name} />
         <span className="material-label">
           {p.imageStatus === "illustration"
-            ? "Ảnh minh họa"
+            ? "Ảnh tham khảo"
             : materials[p.material]}
         </span>
         {p.images[1] && (
           <Img className="product-alternate" src={p.images[1]} alt="" />
         )}
-        <span className="view-product">
-          Xem chi tiết <span aria-hidden="true">↗</span>
-        </span>
+        <span className="view-product">Xem chi tiết</span>
       </Link>
       <div className="product-info">
         <p>{categories[p.category]}</p>
@@ -111,44 +110,86 @@ export function ProductCard({ product: p }: { product: Product }) {
   );
 }
 
+function EditorialHero() {
+  const stage = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = stage.current;
+    if (!element || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = element.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / rect.height));
+      element.style.setProperty("--hero-scroll", String(progress));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <section className="editorial-hero" ref={stage}>
+      <div className="editorial-stage">
+        <h1>
+          <span>Mang</span>
+          <span>chất</span>
+          <span>riêng.</span>
+        </h1>
+        <div className="editorial-type-outline" aria-hidden="true">
+          <span>Mang</span>
+          <span>chất</span>
+          <span>riêng.</span>
+        </div>
+        <img
+          src="/editorial/hero-tote-cutout.webp"
+          alt="Túi tote Limloop từ nylon ép nhiều màu"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="editorial-actions">
+        <Link className="button" href="/bo-suu-tap">
+          Khám phá bộ sưu tập
+        </Link>
+        <a className="text-link" href="#chat-lieu">
+          Khám phá chất liệu
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const products = useStore().catalog;
   return (
     <>
-      <section className="hero container fashion-hero">
-        <div className="hero-copy">
-          <span className="eyebrow">Tái chế vật liệu. Tạo dấu ấn mới.</span>
-          <h1>
-            Mang
-            <br />
-            <em>chất</em>
-            <br />
-            riêng.
-          </h1>
-          <p>
-            Một chiếc túi cho ngày thường.
-            <br />
-            Một câu chuyện đáng mang theo.
-          </p>
-          <Link className="button" href="/bo-suu-tap">
-            Khám phá bộ sưu tập <span aria-hidden="true">↗</span>
-          </Link>
+      <EditorialHero />
+      <section
+        className="container material-editorial"
+        id="chat-lieu"
+        data-reveal
+      >
+        <div className="material-editorial-image">
+          <Img
+            src="/editorial/nylon-detail.webp"
+            alt="Ảnh cận bề mặt nylon ép"
+          />
         </div>
-        <div className="hero-art">
-          <div className="hero-photo">
-            <img
-              src="/editorial/limloop-tote.webp"
-              alt="Túi Limloop nhiều màu từ nylon ép tái chế"
-              fetchPriority="high"
-            />
-          </div>
-          <span className="hero-stamp">
-            Túi từ
-            <br />
-            vật liệu
-            <br />
-            tái chế
-          </span>
+        <div className="material-editorial-copy">
+          <span className="eyebrow">Từ vật liệu đến chiếc túi</span>
+          <h2>Nhìn gần hơn.</h2>
+          <p>
+            Những mảng màu từ nylon đã qua sử dụng tạo nên họa tiết riêng cho
+            từng chiếc túi.
+          </p>
+          <Link className="text-link" href="/cau-chuyen">
+            Câu chuyện Limloop
+          </Link>
         </div>
       </section>
       <section className="values-strip">
@@ -200,7 +241,7 @@ export function Home() {
           </h2>
           <p>Chọn kiểu túi, vật liệu và tông màu.</p>
           <Link className="button" href="/dau-an-rieng">
-            Tạo dấu ấn của bạn <span aria-hidden="true">↗</span>
+            Tạo dấu ấn của bạn
           </Link>
         </div>
       </section>
@@ -364,11 +405,8 @@ export function Collection() {
   return (
     <div className="container section">
       <div className="page-heading">
-        <span className="eyebrow">THOUGHTFULLY MADE, PERSONALLY CHOSEN</span>
         <h1>Bộ sưu tập</h1>
-        <p>
-          Mỗi chất liệu một câu chuyện. Mỗi thiết kế một người bạn đồng hành.
-        </p>
+        <p>Túi và phụ kiện từ vật liệu tái chế.</p>
       </div>
       <div className="catalog-toolbar">
         <div className="search-field">
@@ -389,22 +427,29 @@ export function Collection() {
           <Recommender />
         </div>
       )}
-      <div className="catalog-layout">
+      <div
+        className="collection-categories"
+        role="group"
+        aria-label="Loại sản phẩm"
+      >
+        {[["all", "Tất cả"], ...Object.entries(categories)].map(
+          ([id, name]) => (
+            <button
+              key={id}
+              className="secondary"
+              aria-pressed={cat === id}
+              onClick={() => setCat(id)}
+            >
+              {name}
+            </button>
+          ),
+        )}
+      </div>
+      <div className="catalog-layout catalog-editorial">
         <aside className="filters">
           <h3>
             <SlidersHorizontal size={18} /> Lọc sản phẩm
           </h3>
-          <label>
-            Loại sản phẩm
-            <select value={cat} onChange={(e) => setCat(e.target.value)}>
-              <option value="all">Tất cả sản phẩm</option>
-              {Object.entries(categories).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
           <label>
             Vật liệu
             <select value={mat} onChange={(e) => setMat(e.target.value)}>
@@ -501,10 +546,14 @@ export function Detail({ slug }: { slug: string }) {
       <div className="breadcrumbs">
         <Link href="/bo-suu-tap">Bộ sưu tập</Link> / {p.name}
       </div>
-      <div className="detail-grid">
+      <div className="detail-grid detail-editorial">
         <div>
           <div className="detail-image">
-            <Img src={image || v?.image || p.images[0]} alt={p.name} />
+            <Img
+              key={image || v?.image || p.images[0]}
+              src={image || v?.image || p.images[0]}
+              alt={p.name}
+            />
           </div>
           <div className="thumbnails">
             {[...new Set([...p.images, ...variants.map((v) => v.image)])].map(
@@ -530,8 +579,8 @@ export function Detail({ slug }: { slug: string }) {
           {p.imageStatus === "illustration" && (
             <p>
               <small>
-                Ảnh minh họa kiểu dáng và chất liệu. Màu sắc và họa tiết thực tế
-                có thể khác.
+                Ảnh tham khảo kiểu dáng và chất liệu. Màu sắc và họa tiết thực
+                tế có thể khác.
               </small>
             </p>
           )}
@@ -611,8 +660,8 @@ export function Detail({ slug }: { slug: string }) {
           <details>
             <summary>Giao hàng & đổi trả</summary>
             <p>
-              Phí dự kiến 25.000đ tại TP.HCM, 35.000đ tại tỉnh thành khác; miễn
-              phí từ 500.000đ trong cấu hình hiện tại.{" "}
+              Phí giao hàng 25.000đ tại TP.HCM, 35.000đ tại tỉnh thành khác;
+              miễn phí từ 500.000đ trong cấu hình hiện tại.{" "}
               <Link href="/chinh-sach">Xem điều kiện chi tiết</Link>.
             </p>
           </details>

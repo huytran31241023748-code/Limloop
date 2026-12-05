@@ -28,5 +28,71 @@
     "file": "/products/banana-bag-photo-1.webp",
     "url": "https://limloop.com/wp-content/uploads/2024/06/banana-bag2-300x300.jpg",
     "source": "https://limloop.com/shop/banana-bag/"
+  },
+  {
+    "product": "tote-true-colors-blue",
+    "file": "/products/tote-true-colors-blue-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/08/wave.jpg",
+    "source": "https://limloop.com/shop/tote-true-colors-blue/"
+  },
+  {
+    "product": "tote-true-colors-circle",
+    "file": "/products/tote-true-colors-circle-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/08/tote-truecolor-circle-1.jpg",
+    "source": "https://limloop.com/shop/tote-true-colors-circle/"
+  },
+  {
+    "product": "banana-bag",
+    "file": "/products/banana-bag-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/06/banana-bag2.jpg",
+    "source": "https://limloop.com/shop/banana-bag/"
+  },
+  {
+    "product": "banana-bag",
+    "file": "/products/banana-bag-original-2.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/06/banana-bag1.jpg",
+    "source": "https://limloop.com/shop/banana-bag/"
+  },
+  {
+    "product": "tui-deo-cheo",
+    "file": "/products/tui-deo-cheo-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2026/07/CS71WP_1.jpg",
+    "source": "https://limloop.com/shop/tui-deo-cheo/"
+  },
+  {
+    "product": "wave-pouch",
+    "file": "/products/wave-pouch-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/06/pouch.jpg",
+    "source": "https://limloop.com/shop/wave-pouch/"
+  },
+  {
+    "product": "vi-true-colors",
+    "file": "/products/vi-true-colors-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/08/Vi-matisse.jpg",
+    "source": "https://limloop.com/shop/vi-true-colors/"
+  },
+  {
+    "product": "tote-true-colors-bird",
+    "file": "/products/tote-true-colors-bird-original-2.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/08/tote-truecolor-bird-4.jpg",
+    "source": "https://limloop.com/shop/tote-true-colors-bird/"
+  },
+  {
+    "product": "vi-tien-wallet",
+    "file": "/products/vi-tien-wallet-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2026/12/limloop-nothing-is-wasted-wallet-san-pham.jpg",
+    "source": "https://limloop.com/shop/vi-tien-wallet/"
+  },
+  {
+    "product": "vi-ca-nhan-pouch",
+    "file": "/products/vi-ca-nhan-pouch-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2026/12/limloop-nothing-is-wasted-pouch-cam-tay.jpg",
+    "source": "https://limloop.com/shop/vi-ca-nhan-pouch/"
+  },
+  {
+    "product": "neverfull",
+    "file": "/products/neverfull-original-1.webp",
+    "url": "https://limloop.com/wp-content/uploads/2024/07/neverfull-xanh.jpg",
+    "source": "https://limloop.com/shop/neverfull/"
   }
 ]

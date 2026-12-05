@@ -6,7 +6,7 @@ Next.js + TypeScript + PostgreSQL, giao diện tiếng Việt, chuẩn bị cho 
 
 Yêu cầu Node.js 22 hoặc 24 LTS. Chạy `npm ci`, sao chép `.env.example` thành `.env.local`, sau đó `npm run dev`. Mở http://localhost:3000.
 
-Giữ DATABASE_URL trống để dùng PostgreSQL nhúng trong `.data/postgres`. Chỉ chạy một server trên cùng thư mục DB nhúng; dữ liệu không mất khi khởi động lại. Không đưa `.data` hoặc `.env.local` lên Git. DEMO_PAYMENTS=true bật QR và thẻ minh họa.
+Giữ DATABASE_URL trống để dùng PostgreSQL nhúng trong `.data/postgres`. Chỉ chạy một server trên cùng thư mục DB nhúng; dữ liệu không mất khi khởi động lại. Không đưa `.data` hoặc `.env.local` lên Git. Trang thanh toán dùng COD. DEMO_PAYMENTS chỉ dành cho kiểm thử API và mặc định tắt.
 
 ## Quản trị
 
@@ -55,10 +55,10 @@ Unit test dùng DB trong bộ nhớ riêng, không dùng DATABASE_URL thật. Ve
 1. Chọn repo/nhánh, framework Next.js, lệnh build `npm run build`.
 2. Cấp PostgreSQL riêng và đặt DATABASE_URL. Ứng dụng từ chối dùng DB nhúng khi chạy trên Vercel.
 3. Đặt APP_ORIGIN đúng URL HTTPS của môi trường; không để localhost. Cấu hình riêng cho preview nếu dùng.
-4. Bật DEMO_PAYMENTS cho đồ án. Khởi tạo quản trị qua biến môi trường riêng rồi xóa mật khẩu khởi tạo.
+4. Giữ DEMO_PAYMENTS=false trên môi trường triển khai. Khởi tạo quản trị qua biến môi trường riêng rồi xóa mật khẩu khởi tạo.
 5. Schema và danh mục được khởi tạo lặp an toàn khi kết nối. Thay đổi schema lớn về sau cần migration có phiên bản và sao lưu.
 6. Ảnh đi cùng mã nguồn được phục vụ từ public. Quản trị hiện nhập đường dẫn ảnh; nếu cần upload ảnh qua giao diện thì bổ sung object storage.
-7. Kiểm tra lại tài khoản, quyền đơn, tồn đồng thời và ba phương thức thanh toán sau triển khai.
+7. Kiểm tra lại tài khoản, quyền đơn, tồn đồng thời và luồng thanh toán khi nhận hàng sau triển khai.
 
 Không dùng GitHub Pages vì ứng dụng cần máy chủ và DB. Phiên bản này không nhắm Somee. Không lưu đơn hoặc tài khoản bằng file tạm trên hosting.
 

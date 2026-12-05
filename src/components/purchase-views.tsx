@@ -78,9 +78,10 @@ export function Cart() {
     );
   return (
     <div className="container section">
-      <div className="page-heading">
+      <div className="page-heading checkout-heading">
         <span className="eyebrow">YOUR EVERYDAY COMPANIONS</span>
         <h1>Giỏ hàng của bạn</h1>
+        <PurchaseSteps current={0} />
       </div>
       {!cart.length ? (
         <div className="empty">
@@ -155,6 +156,18 @@ export function Cart() {
   );
 }
 
+function PurchaseSteps({ current }: { current: number }) {
+  return (
+    <ol className="purchase-steps" aria-label="Tiến trình đặt hàng">
+      {["Giỏ hàng", "Thanh toán", "Xác nhận"].map((step, index) => (
+        <li key={step} aria-current={index === current ? "step" : undefined}>
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function Checkout() {
   const { user, cart, stock, setCart, notice, refresh } = useStore();
   const router = useRouter();
@@ -163,8 +176,7 @@ export function Checkout() {
       name: user?.name || "",
     }),
     [agree, setAgree] = useState(false),
-    [busy, setBusy] = useState(false),
-    [paymentMethod, setPaymentMethod] = useState("qr");
+    [busy, setBusy] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const subtotal = cart.reduce(
       (s, i) =>
@@ -182,7 +194,7 @@ export function Checkout() {
     try {
       const o = await api("orders", {
         key,
-        paymentMethod,
+        paymentMethod: "cod",
         items: cart.map((i) => ({
           variantId: i.variantId,
           quantity: i.quantity,
@@ -204,6 +216,7 @@ export function Checkout() {
       <div className="page-heading">
         <span className="eyebrow">ONE STEP CLOSER</span>
         <h1>Hoàn tất thông tin đặt hàng</h1>
+        <PurchaseSteps current={1} />
       </div>
       <AuthGate>
         {!cart.length ? (
@@ -236,44 +249,12 @@ export function Checkout() {
               )}
               <AddressFields address={address} setAddress={setAddress} />
               <h3>Phương thức thanh toán</h3>
-              <div className="payment-methods">
-                {[
-                  ["qr", "Chuyển khoản QR", "Hiển thị mã QR và thông tin đơn."],
-                  [
-                    "card",
-                    "Thanh toán bằng thẻ",
-                    "Thử luồng thanh toán bằng thẻ kiểm thử.",
-                  ],
-                  [
-                    "cod",
-                    "Thanh toán khi nhận hàng",
-                    "Thanh toán khi đơn được giao thành công.",
-                  ],
-                ].map(([value, title, description]) => (
-                  <label
-                    key={value}
-                    className={
-                      "payment-option " +
-                      (paymentMethod === value ? "chosen" : "")
-                    }
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={value}
-                      checked={paymentMethod === value}
-                      onChange={() => setPaymentMethod(value)}
-                    />
-                    <span>
-                      <strong>{title}</strong>
-                      <small>{description}</small>
-                    </span>
-                  </label>
-                ))}
+              <div className="payment-option chosen">
+                <span>
+                  <strong>Thanh toán khi nhận hàng (COD)</strong>
+                  <small>Thanh toán khi đơn được giao thành công.</small>
+                </span>
               </div>
-              <p className="hint">
-                QR và thẻ là luồng minh họa, không phát sinh chuyển tiền thật.
-              </p>
               <label className="checkbox">
                 <input
                   type="checkbox"
@@ -314,9 +295,7 @@ export function Checkout() {
                 {busy ? "Đang kiểm tra và tạo đơn…" : "Xác nhận đặt hàng"}
               </button>
               <small>
-                {paymentMethod === "cod"
-                  ? "Đơn COD được xác nhận sau khi kiểm tra hàng khả dụng."
-                  : "Hàng được giữ 30 phút để hoàn tất thanh toán minh họa."}
+                Đơn COD được xác nhận sau khi kiểm tra hàng khả dụng.
               </small>
             </aside>
           </form>
@@ -339,11 +318,7 @@ export function Order({ id }: { id: string }) {
       await api("orders/" + id, { action });
       await load();
       await refresh();
-      notice(
-        action === "demo-pay"
-          ? "Đã ghi nhận thanh toán minh họa."
-          : "Đã hủy đơn và trả lại hàng khả dụng.",
-      );
+      notice("Đã hủy đơn và trả lại hàng khả dụng.");
     } catch (e: any) {
       notice(e.message);
     } finally {
@@ -364,6 +339,9 @@ export function Order({ id }: { id: string }) {
             <div className="page-heading">
               <span className="eyebrow">YOUR ORDER</span>
               <h1>Đơn hàng {o.id}</h1>
+              {o.status !== "pending" && o.status !== "cancelled" && (
+                <PurchaseSteps current={2} />
+              )}
               <p>
                 <span className="badge">{status[o.status]}</span>{" "}
                 <span>{status[o.payment]}</span>
@@ -411,52 +389,13 @@ export function Order({ id }: { id: string }) {
               </div>
               <aside className="order-summary">
                 {o.status === "pending" ? (
-                  <>
-                    <h2>
-                      {o.payment_method === "card"
-                        ? "Thanh toán bằng thẻ"
-                        : "Thanh toán bằng QR"}
-                    </h2>
-                    <p className="payment-warning">
-                      Thanh toán minh họa — không chuyển tiền thật.
-                    </p>
-                    {o.payment_method === "card" ? (
-                      <div className="demo-card">
-                        <span>THẺ KIỂM THỬ</span>
-                        <strong>•••• •••• •••• 4242</strong>
-                        <small>Không nhập hoặc lưu số thẻ thật.</small>
-                      </div>
-                    ) : o.qr ? (
-                      <Img
-                        className="qr"
-                        src={o.qr}
-                        alt={"QR minh họa đơn " + o.id}
-                      />
-                    ) : (
-                      <p>Chức năng thanh toán minh họa đang tắt.</p>
-                    )}
-                    <div className="summary-row">
-                      <span>Nội dung</span>
-                      <strong>{o.id}</strong>
-                    </div>
-                    <div className="summary-row">
-                      <span>Số tiền</span>
-                      <strong>{money(o.total)}</strong>
-                    </div>
+                  <div>
+                    <h2>Đơn đang chờ xử lý</h2>
                     <p>
-                      Giữ hàng đến{" "}
-                      {new Date(o.expires_at).toLocaleTimeString("vi-VN")}.
+                      Phương thức thanh toán của đơn này hiện không khả dụng.
+                      Bạn có thể hủy đơn và đặt lại với COD hoặc liên hệ hỗ trợ.
                     </p>
-                    {(o.qr || o.payment_method === "card") && (
-                      <button
-                        disabled={busy}
-                        className="full"
-                        onClick={() => action("demo-pay")}
-                      >
-                        Mô phỏng thanh toán thành công
-                      </button>
-                    )}
-                  </>
+                  </div>
                 ) : (
                   <>
                     <CheckCircle2 size={38} />

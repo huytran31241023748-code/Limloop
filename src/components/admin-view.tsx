@@ -264,10 +264,6 @@ export function Admin() {
           </strong>
         </div>
       </div>
-      <p className="hint">
-        Chỉ số trong hệ thống thử nghiệm; đơn tạo mới và thanh toán minh họa
-        không phải doanh thu thực nhận.
-      </p>
       <div className="tabs admin-tabs">
         {[
           ["orders", "Đơn hàng"],
@@ -483,7 +479,7 @@ export function Admin() {
                 {materials[r.config.material]} · {r.config.color}
               </p>
               <p>{r.config.note || "Không có yêu cầu bổ sung."}</p>
-              <p>Giá dự kiến: {money(r.estimate)}</p>
+              <p>Giá cấu hình: {money(r.estimate)}</p>
               <label>
                 Giá xác nhận
                 <input

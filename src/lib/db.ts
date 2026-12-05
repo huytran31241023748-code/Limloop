@@ -51,20 +51,24 @@ async function initialize(): Promise<Executor> {
       p.imageStatus === "illustration"
     ) {
       const placeholder = "/products/" + p.id + "-placeholder.svg";
-      await db.query(
-        "UPDATE products SET details=jsonb_set(jsonb_set(details,'{images}',$1::jsonb),'{imageStatus}',to_jsonb($4::text)) WHERE id=$2 AND details->'images'=$3::jsonb",
-        [
-          JSON.stringify(p.images),
-          p.id,
-          JSON.stringify([placeholder]),
-          p.imageStatus,
-        ],
-      );
-      await db.query("UPDATE variants SET image=$1 WHERE id=$2 AND image=$3", [
-        p.images[0],
-        p.id + "-01",
-        placeholder,
-      ]);
+      const previousGalleries = p.previousImages
+        ? [[placeholder], p.previousImages]
+        : [[placeholder]];
+      for (const previous of previousGalleries) {
+        await db.query(
+          "UPDATE products SET details=jsonb_set(jsonb_set(details,'{images}',$1::jsonb),'{imageStatus}',to_jsonb($4::text)) WHERE id=$2 AND details->'images'=$3::jsonb",
+          [
+            JSON.stringify(p.images),
+            p.id,
+            JSON.stringify(previous),
+            p.imageStatus,
+          ],
+        );
+        await db.query(
+          "UPDATE variants SET image=$1 WHERE id=$2 AND image=$3",
+          [p.images[0], p.id + "-01", previous[0]],
+        );
+      }
     }
   }
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_INITIAL_PASSWORD) {

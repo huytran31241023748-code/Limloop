@@ -11,7 +11,7 @@ import {
   expireOrders,
   releaseOrder,
 } from "@/lib/commerce";
-import { customModels, customPrice } from "@/lib/catalog";
+import { customModels, customPrice, customPreviewImage } from "@/lib/catalog";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const addressSchema = z.object({
@@ -152,7 +152,9 @@ async function run(
         const input = z
           .object({
             key: z.uuid(),
-            paymentMethod: z.enum(["qr", "card", "cod"]).default("qr"),
+            paymentMethod: z
+              .enum(["qr", "card", "cod"])
+              .default(process.env.DEMO_PAYMENTS === "true" ? "qr" : "cod"),
             items: z
               .array(
                 z.object({
@@ -165,6 +167,11 @@ async function run(
             address: addressSchema,
           })
           .parse(body);
+        if (
+          input.paymentMethod !== "cod" &&
+          process.env.DEMO_PAYMENTS !== "true"
+        )
+          throw Error("Vui lòng chọn thanh toán khi nhận hàng.");
         return NextResponse.json(await createOrder(user.id, input));
       }
       return NextResponse.json(
@@ -184,7 +191,7 @@ async function run(
           }
           if (body.action === "demo-pay") {
             if (process.env.DEMO_PAYMENTS !== "true")
-              throw Error("Thanh toán minh họa đang tắt.");
+              throw Error("Phương thức thanh toán này không khả dụng.");
             if (o.payment_method === "cod")
               throw Error("COD orders do not use online payment.");
             if (o.payment === "demo_paid" && o.status !== "cancelled")
@@ -248,14 +255,18 @@ async function run(
                 productId: null,
                 name: model.name + " · Dấu ấn riêng",
                 label: request.config.material + " / " + request.config.color,
-                image: "/products/" + model.image + "-placeholder.svg",
+                image: customPreviewImage(
+                  model.id,
+                  request.config.material,
+                  request.config.color,
+                ),
                 price: request.quote,
                 quantity: 1,
                 customRequestId: id,
               },
             ];
             await db.query(
-              "INSERT INTO orders(id,user_id,idempotency,items,subtotal,shipping,total,address,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+              "INSERT INTO orders(id,user_id,idempotency,items,subtotal,shipping,total,address,expires_at,payment_method,status,payment) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
               [
                 orderId,
                 user.id,
@@ -265,7 +276,10 @@ async function run(
                 shipping,
                 request.quote + shipping,
                 JSON.stringify(address),
-                new Date(Date.now() + 30 * 60000),
+                null,
+                "cod",
+                "confirmed",
+                "cod_due",
               ],
             );
             await db.query(

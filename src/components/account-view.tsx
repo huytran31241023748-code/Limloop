@@ -185,7 +185,6 @@ export function Account() {
     <div className="container section">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">YOUR PERSONAL LOOP</span>
           <h1>Xin chào, {user.name.split(" ").at(-1)}</h1>
           <p>{user.email}</p>
         </div>
@@ -208,9 +207,15 @@ export function Account() {
           </button>
         </div>
       </div>
+      <nav className="account-jump" aria-label="Mục trong tài khoản">
+        <a href="#don-cua-toi">Đơn hàng</a>
+        <a href="#yeu-cau-dat-lam">Yêu cầu đặt làm</a>
+        <a href="#thong-tin-tai-khoan">Hồ sơ</a>
+        <a href="#dia-chi-giao-hang">Địa chỉ</a>
+      </nav>
       <div className="account-grid">
         <div>
-          <section className="panel">
+          <section className="panel" id="don-cua-toi">
             <h2>Đơn hàng của tôi</h2>
             {orders === null ? (
               <Busy />
@@ -241,7 +246,7 @@ export function Account() {
               </p>
             )}
           </section>
-          <section className="panel">
+          <section className="panel" id="yeu-cau-dat-lam">
             <h2>Dấu ấn riêng của bạn</h2>
             {requests?.length ? (
               requests.map((r: any) => (
@@ -263,7 +268,10 @@ export function Account() {
                     {r.reply ||
                       "Đang chờ xác nhận cấu hình, giá và thời gian hoàn thiện."}
                   </p>
-                  <strong>{money(r.quote || r.estimate)}</strong>
+                  <strong>
+                    {r.quote ? "Báo giá" : "Giá cấu hình"} ·{" "}
+                    {money(r.quote || r.estimate)}
+                  </strong>
                   {r.status === "quoted" && (
                     <button
                       onClick={async () => {
@@ -328,7 +336,7 @@ export function Account() {
               }
             }}
           >
-            <h2>Thông tin tài khoản</h2>
+            <h2 id="thong-tin-tai-khoan">Thông tin tài khoản</h2>
             <label>
               Họ và tên
               <input
@@ -360,7 +368,7 @@ export function Account() {
               }
             }}
           >
-            <h2>Sổ địa chỉ</h2>
+            <h2 id="dia-chi-giao-hang">Sổ địa chỉ</h2>
             {user.addresses?.map((a: any, i: number) => (
               <div className="address-item" key={i}>
                 <strong>{a.name}</strong>
