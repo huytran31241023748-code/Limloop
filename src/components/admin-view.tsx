@@ -473,7 +473,7 @@ export function Admin() {
               }}
             >
               <h3>{r.id}</h3>
-              <span className="badge">{status[r.status]}</span>
+              <span className="badge">{r.status === "pending" ? "Chờ xem xét" : status[r.status]}</span>
               <p>
                 {customModels.find((m) => m.id === r.config.model)?.name} ·{" "}
                 {materials[r.config.material]} · {r.config.color}
