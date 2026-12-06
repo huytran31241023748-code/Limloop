@@ -274,7 +274,7 @@ export function Account() {
                         ? "Sắc đất"
                         : "Đen trắng"}
                   </p>
-                  <span className="badge">{status[r.status]}</span>
+                  <span className="badge">{r.status === "pending" ? "Chờ xem xét" : status[r.status]}</span>
                   <p>
                     {r.reply ||
                       "Đang chờ xác nhận cấu hình, giá và thời gian hoàn thiện."}
@@ -317,7 +317,7 @@ export function Account() {
               tickets.map((t: any) => (
                 <div className="request-row" key={t.id}>
                   <strong>{t.id}</strong>
-                  <span className="badge">{status[t.status]}</span>
+                  <span className="badge">{t.status === "pending" ? "Chờ phản hồi" : status[t.status]}</span>
                   <p>{t.message}</p>
                   {t.reply && <p className="reply">Phản hồi: {t.reply}</p>}
                 </div>
