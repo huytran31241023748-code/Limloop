@@ -565,8 +565,7 @@ export function Detail({ slug }: { slug: string }) {
             ))}
           </div>
           <small>
-            Kiểm tra ảnh và mã mẫu trước khi đặt. Ảnh chính thức sẽ được bổ sung
-            khi nguồn mở lại.
+            Kiểm tra ảnh và mã mẫu trước khi đặt.
           </small>
           <button
             className="full add-to-cart"
